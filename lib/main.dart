@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:image_picker/image_picker.dart';
 
 void main() {
   runApp(const TaktakiApp());
@@ -33,51 +30,10 @@ class _RegisterPageState extends State<RegisterPage> {
   TextEditingController phoneCtrl = TextEditingController();
   TextEditingController tuktukCtrl = TextEditingController();
   String userType = 'زبون';
-  XFile? pickedImage;
-  ImagePicker picker = ImagePicker();
 
   void showMsg(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg)),
-    );
-  }
-
-  Future<void> pickImage() async {
-    showModalBottomSheet(
-      context: context,
-      builder: (c) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.camera_alt),
-              title: Text('اخذ صورة بالكاميرا'),
-              onTap: () async {
-                Navigator.pop(context);
-                XFile? img = await picker.pickImage(source: ImageSource.camera);
-                if (img != null) {
-                  setState(() {
-                    pickedImage = img;
-                  });
-                }
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.photo),
-              title: Text('اختار من الاستوديو'),
-              onTap: () async {
-                Navigator.pop(context);
-                XFile? img = await picker.pickImage(source: ImageSource.gallery);
-                if (img != null) {
-                  setState(() {
-                    pickedImage = img;
-                  });
-                }
-              },
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -86,15 +42,10 @@ class _RegisterPageState extends State<RegisterPage> {
       showMsg('اكتب اسمك ورقمك');
       return;
     }
-    if (pickedImage == null) {
-      showMsg('اختار صورتك اول');
-      return;
-    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('name', nameCtrl.text);
     await prefs.setString('phone', phoneCtrl.text);
     await prefs.setString('type', userType);
-    await prefs.setString('photo', pickedImage!.path);
     await prefs.setString('tuktuk', tuktukCtrl.text);
     Navigator.pushReplacement(
       context,
@@ -103,7 +54,6 @@ class _RegisterPageState extends State<RegisterPage> {
           name: nameCtrl.text,
           phone: phoneCtrl.text,
           type: userType,
-          photoPath: pickedImage!.path,
         ),
       ),
     );
@@ -118,43 +68,21 @@ class _RegisterPageState extends State<RegisterPage> {
         child: Column(
           children: [
             SizedBox(height: 40),
-            Text(
-              'تكتكي',
-              style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-            ),
+            Text('تكتكي', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
             Text('تكسي تكتك بغداد - سبع البور'),
             SizedBox(height: 20),
-            GestureDetector(
-              onTap: pickImage,
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 60,
-                    backgroundColor: Colors.grey[300],
-                    backgroundImage: pickedImage != null ? FileImage(File(pickedImage!.path)) : null,
-                    child: pickedImage == null
-                        ? Icon(Icons.person, size: 70, color: Colors.white)
-                        : null,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.amber,
-                      child: Icon(Icons.camera_alt, color: Colors.black, size: 20),
-                    ),
-                  ),
-                ],
+            CircleAvatar(
+              radius: 60,
+              backgroundColor: Colors.amber,
+              child: Text(
+                nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
+                style: TextStyle(fontSize: 50, color: Colors.black, fontWeight: FontWeight.bold),
               ),
             ),
             SizedBox(height: 10),
-            Text('دوس على الصورة حتى تختار صورتك', style: TextStyle(color: Colors.grey)),
+            Text('صورتك راح تطلع اول حرف من اسمك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 20),
-            Text(
-              'انت شنو؟',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
+            Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             SizedBox(height: 10),
             Row(
               children: [
@@ -190,6 +118,9 @@ class _RegisterPageState extends State<RegisterPage> {
             SizedBox(height: 20),
             TextField(
               controller: nameCtrl,
+              onChanged: (v) {
+                setState(() {});
+              },
               decoration: InputDecoration(
                 labelText: 'اسمك الكامل',
                 border: OutlineInputBorder(),
@@ -232,14 +163,9 @@ class _RegisterPageState extends State<RegisterPage> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
                 onPressed: saveAndGo,
-                child: Text(
-                  'سجل دخول - $userType',
-                  style: TextStyle(fontSize: 22, color: Colors.black),
-                ),
+                child: Text('سجل دخول - $userType', style: TextStyle(fontSize: 22, color: Colors.black)),
               ),
             ),
-            SizedBox(height: 15),
-            Text('بالتسجيل، انت توافق على شروط تكتكي', style: TextStyle(color: Colors.grey, fontSize: 12)),
           ],
         ),
       ),
@@ -251,8 +177,7 @@ class HomePage extends StatefulWidget {
   final String name;
   final String phone;
   final String type;
-  final String photoPath;
-  const HomePage({super.key, required this.name, required this.phone, required this.type, required this.photoPath});
+  const HomePage({super.key, required this.name, required this.phone, required this.type});
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -267,25 +192,6 @@ class _HomePageState extends State<HomePage> {
 
   void showMsg(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  Future<void> getMyLocation() async {
-    bool service = await Geolocator.isLocationServiceEnabled();
-    if (!service) {
-      showMsg('شغل GPS من التلفون');
-      return;
-    }
-    LocationPermission perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
-    }
-    Position pos = await Geolocator.getCurrentPosition();
-    setState(() {
-      customerPos = LatLng(pos.latitude, pos.longitude);
-      driverPos = LatLng(pos.latitude + 0.01, pos.longitude + 0.01);
-    });
-    mapCtrl.move(customerPos, 15);
-    showMsg('هذا مكانك الحقيقي');
   }
 
   void startDriverMoving() {
@@ -328,20 +234,33 @@ class _HomePageState extends State<HomePage> {
           children: [
             SizedBox(height: 40),
             CircleAvatar(
-              radius: 35,
-              backgroundImage: FileImage(File(widget.photoPath)),
+              radius: 30,
+              backgroundColor: Colors.amber,
+              child: Text(widget.name.isEmpty ? 'ت' : widget.name[0], style: TextStyle(fontSize: 28, color: Colors.black, fontWeight: FontWeight.bold)),
             ),
             SizedBox(height: 5),
             Text('تكتكي', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
             Text('اهلا ${widget.name} - انت ${widget.type}'),
             Text('${widget.phone}'),
             Text('سبع البور + 15 كم'),
+            SizedBox(height: 5),
+            Text('دوس على الخريطة حتى تحدد مكانك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 10),
             SizedBox(
               height: 300,
               child: FlutterMap(
                 mapController: mapCtrl,
-                options: MapOptions(initialCenter: customerPos, initialZoom: 13),
+                options: MapOptions(
+                  initialCenter: customerPos,
+                  initialZoom: 13,
+                  onTap: (tapPos, latlng) {
+                    setState(() {
+                      customerPos = latlng;
+                      driverPos = LatLng(latlng.latitude + 0.01, latlng.longitude + 0.01);
+                    });
+                    showMsg('هذا مكانك الجديد');
+                  },
+                ),
                 children: [
                   TileLayer(
                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -380,17 +299,6 @@ class _HomePageState extends State<HomePage> {
             Text(status, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             Text(isDriver ? 'انت سائق - انتظرك طلب جديد' : 'ازرق = انت - اصفر = السائق'),
             SizedBox(height: 10),
-            Padding(
-              padding: EdgeInsets.all(10),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: getMyLocation,
-                  child: Text('جيب مكاني الحقيقي - GPS'),
-                ),
-              ),
-            ),
             Padding(
               padding: EdgeInsets.all(10),
               child: TextField(decoration: InputDecoration(labelText: 'من | نقطة الانطلاق', border: OutlineInputBorder())),
