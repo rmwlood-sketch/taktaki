@@ -15,7 +15,23 @@ class TaktakiApp extends StatelessWidget {
   }
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String status = 'تكتك متوفر الان';
+
+  void showMsg(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,25 +50,24 @@ class HomePage extends StatelessWidget {
             Text('تكسي تكتك بغداد'),
             Text('بغداد - Baghdad'),
             SizedBox(height: 10),
-            Container(
-              height: 200,
-              color: Colors.amber,
-              child: Center(
-                child: Text(
-                  'تكتك',
-                  style: TextStyle(
-                    fontSize: 40,
-                  ),
-                ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.network(
+                'https://cdn.pixabay.com/photo/2017/08/06/00/24/tuk-tuk-2587782_1280.jpg',
+                height: 200,
+                width: double.infinity,
+                fit: BoxFit.cover,
               ),
             ),
             SizedBox(height: 10),
             Text(
-              'تكتك متوفر الان',
+              status,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            Text(
-              '3 مركبات متاحة - 5-7 دقائق',
-            ),
+            Text('3 مركبات متاحة - 5-7 دقائق'),
             SizedBox(height: 10),
             Text(
               'حدد موقعك',
@@ -93,7 +108,14 @@ class HomePage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.amber,
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    setState(() {
+                      status = 'جاري البحث عن اقرب سائق...';
+                    });
+                    showMsg(
+                      'جاري البحث عن اقرب سائق...',
+                    );
+                  },
                   child: Text(
                     'اطلب التكتك - 1500 دينار',
                     style: TextStyle(
@@ -110,7 +132,12 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(5),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        setState(() {
+                          status = 'تم تسجيلك كسائق';
+                        });
+                        showMsg('تم تسجيلك كسائق');
+                      },
                       child: Text('سائق'),
                     ),
                   ),
@@ -119,7 +146,12 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(5),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        setState(() {
+                          status = 'تم تسجيلك كعميل';
+                        });
+                        showMsg('تم تسجيلك كعميل');
+                      },
                       child: Text('عميل'),
                     ),
                   ),
@@ -132,7 +164,12 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(5),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        setState(() {
+                          status = 'تم تسجيلك كزبون';
+                        });
+                        showMsg('تم تسجيلك كزبون');
+                      },
                       child: Text('زبون'),
                     ),
                   ),
@@ -141,7 +178,14 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(5),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        setState(() {
+                          status = 'انت متاح الان';
+                        });
+                        showMsg(
+                          'انت متاح الان - راح توصلك الطلبات',
+                        );
+                      },
                       child: Text('انا متاح'),
                     ),
                   ),
@@ -154,7 +198,9 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(5),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        showMsg('تم نسخ رابط التطبيق للمشاركة');
+                      },
                       child: Text('مشاركة'),
                     ),
                   ),
@@ -166,7 +212,14 @@ class HomePage extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.red,
                       ),
-                      onPressed: () {},
+                      onPressed: () {
+                        setState(() {
+                          status = 'تم ارسال تنبيه طوارئ 911';
+                        });
+                        showMsg(
+                          'تم ارسال موقعك الى 911 والى الادمن',
+                        );
+                      },
                       child: Text(
                         '911 طوارئ',
                         style: TextStyle(
@@ -184,15 +237,21 @@ class HomePage extends StatelessWidget {
                 MainAxisAlignment.spaceEvenly,
               children: [
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showMsg('الرئيسية');
+                  },
                   child: Text('الرئيسية'),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showMsg('رحلاتي - لا توجد رحلات بعد');
+                  },
                   child: Text('رحلاتي'),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    showMsg('حسابي');
+                  },
                   child: Text('حسابي'),
                 ),
               ],
