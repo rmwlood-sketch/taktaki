@@ -23,8 +23,11 @@ class RegisterPage extends StatelessWidget {
         title: Text('تكتكي'),
       ),
       body: Column(
-        children: [
-          TextField(
+        children: [Image.network(
+  'https://i.imgur.com/8Qm8Z0s.jpg',
+  height: 200,
+),
+           TextField(
             decoration: InputDecoration(
               labelText: 'رقم الموبايل',
             ),
