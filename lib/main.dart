@@ -67,104 +67,114 @@ class _RegisterPageState extends State<RegisterPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
         child: Column(
           children: [
-            SizedBox(height: 40),
-            Text('تكتكي', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
-            Text('تكسي تكتك بغداد - سبع البور'),
-            SizedBox(height: 20),
-            CircleAvatar(
-              radius: 60,
-              backgroundColor: Colors.amber,
-              child: Text(
-                nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
-                style: TextStyle(fontSize: 50, color: Colors.black, fontWeight: FontWeight.bold),
-              ),
-            ),
-            SizedBox(height: 20),
-            Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: userType == 'زبون' ? Colors.amber : Colors.grey[300],
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        userType = 'زبون';
-                      });
-                    },
-                    child: Text('زبون', style: TextStyle(fontSize: 20, color: Colors.black)),
-                  ),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: userType == 'سائق' ? Colors.amber : Colors.grey[300],
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        userType = 'سائق';
-                      });
-                    },
-                    child: Text('سائق', style: TextStyle(fontSize: 20, color: Colors.black)),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 20),
-            TextField(
-              controller: nameCtrl,
-              onChanged: (v) {
-                setState(() {});
-              },
-              decoration: InputDecoration(
-                labelText: 'اسمك الكامل',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
-              ),
-            ),
-            SizedBox(height: 15),
-            TextField(
-              controller: phoneCtrl,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: 'رقم الموبايل',
-                hintText: '07xxxxxxxxx',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.phone),
-              ),
-            ),
-            SizedBox(height: 15),
-            if (userType == 'سائق')
-              Column(
-                children: [
-                  TextField(
-                    controller: tuktukCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'رقم التكتك',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.local_taxi),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Text('السائق: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
-                ],
-              ),
-            if (userType == 'زبون')
-              Text('الزبون: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
-            SizedBox(height: 30),
-            SizedBox(
+            Image.asset(
+              'Meta_AI_AQP5p7eLtF1fZySJJft25_TglSF-kMmbauDRfZ7P20JEV96sItrXSjufaRXaINrRo41ekJLdqrStr3uKxkjTwsUx_20261210_015758.jpg',
               width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                onPressed: goToCode,
-                child: Text('ارسل الكود - $userType', style: TextStyle(fontSize: 22, color: Colors.black)),
+              height: 260,
+              fit: BoxFit.cover,
+            ),
+            Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Text('تكتي في سبع البور', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  SizedBox(height: 15),
+                  CircleAvatar(
+                    radius: 45,
+                    backgroundColor: Colors.amber,
+                    child: Text(
+                      nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
+                      style: TextStyle(fontSize: 35, color: Colors.black, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  SizedBox(height: 15),
+                  Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: userType == 'زبون' ? Colors.amber : Colors.grey[300],
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              userType = 'زبون';
+                            });
+                          },
+                          child: Text('زبون', style: TextStyle(fontSize: 20, color: Colors.black)),
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: userType == 'سائق' ? Colors.amber : Colors.grey[300],
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              userType = 'سائق';
+                            });
+                          },
+                          child: Text('سائق', style: TextStyle(fontSize: 20, color: Colors.black)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 20),
+                  TextField(
+                    controller: nameCtrl,
+                    onChanged: (v) {
+                      setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      labelText: 'اسمك الكامل',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.person),
+                    ),
+                  ),
+                  SizedBox(height: 15),
+                  TextField(
+                    controller: phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      labelText: 'رقم الموبايل',
+                      hintText: '07xxxxxxxxx',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.phone),
+                    ),
+                  ),
+                  SizedBox(height: 15),
+                  if (userType == 'سائق')
+                    Column(
+                      children: [
+                        TextField(
+                          controller: tuktukCtrl,
+                          decoration: InputDecoration(
+                            labelText: 'رقم التكتك',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.local_taxi),
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        Text('السائق: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
+                      ],
+                    ),
+                  if (userType == 'زبون')
+                    Text('الزبون: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
+                  SizedBox(height: 25),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 60,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+                      onPressed: goToCode,
+                      child: Text('ارسل الكود - $userType', style: TextStyle(fontSize: 22, color: Colors.black)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -219,60 +229,62 @@ class _CodePageState extends State<CodePage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
         child: Column(
           children: [
-            SizedBox(height: 60),
-            Text('تكتكي', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
-            SizedBox(height: 20),
-            Icon(Icons.sms, size: 80, color: Colors.amber),
-            SizedBox(height: 20),
-            Text('دزينا كود على رقمك', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            Text('${widget.phone}', style: TextStyle(fontSize: 18)),
-            Text('انت ${widget.type} - ${widget.name}', style: TextStyle(color: Colors.grey)),
-            SizedBox(height: 20),
-            Container(
-              padding: EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: Colors.amber[100],
-                borderRadius: BorderRadius.circular(10),
-              ),
+            Image.asset(
+              'Meta_AI_AQP5p7eLtF1fZySJJft25_TglSF-kMmbauDRfZ7P20JEV96sItrXSjufaRXaINrRo41ekJLdqrStr3uKxkjTwsUx_20261210_015758.jpg',
+              width: double.infinity,
+              height: 220,
+              fit: BoxFit.cover,
+            ),
+            Padding(
+              padding: EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Text('الكود مالك للتجربة:', style: TextStyle(color: Colors.grey)),
-                  Text(widget.correctCode, style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, letterSpacing: 5)),
-                  Text('هسه يطلع هنا للتجربة، بعدين يجي SMS حقيقي', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  Icon(Icons.sms, size: 60, color: Colors.amber),
+                  SizedBox(height: 15),
+                  Text('دزينا كود على رقمك', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  Text('${widget.phone}', style: TextStyle(fontSize: 18)),
+                  Text('انت ${widget.type} - ${widget.name}', style: TextStyle(color: Colors.grey)),
+                  SizedBox(height: 20),
+                  Container(
+                    padding: EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: Colors.amber[100],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      children: [
+                        Text('الكود مالك للتجربة:', style: TextStyle(color: Colors.grey)),
+                        Text(widget.correctCode, style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, letterSpacing: 5)),
+                        Text('هسه يطلع هنا للتجربة، بعدين يجي SMS حقيقي', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                  TextField(
+                    controller: codeCtrl,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 30, letterSpacing: 10, fontWeight: FontWeight.bold),
+                    decoration: InputDecoration(
+                      labelText: 'اكتب الكود - 4 ارقام',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 60,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+                      onPressed: checkCode,
+                      child: Text('تأكيد الكود', style: TextStyle(fontSize: 22, color: Colors.black)),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            SizedBox(height: 20),
-            TextField(
-              controller: codeCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 30, letterSpacing: 10, fontWeight: FontWeight.bold),
-              decoration: InputDecoration(
-                labelText: 'اكتب الكود - 4 ارقام',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                onPressed: checkCode,
-                child: Text('تأكيد الكود', style: TextStyle(fontSize: 22, color: Colors.black)),
-              ),
-            ),
-            SizedBox(height: 15),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('غير الرقم'),
             ),
           ],
         ),
@@ -340,14 +352,19 @@ class _HomePageState extends State<HomePage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            SizedBox(height: 40),
+            Image.asset(
+              'Meta_AI_AQP5p7eLtF1fZySJJft25_TglSF-kMmbauDRfZ7P20JEV96sItrXSjufaRXaINrRo41ekJLdqrStr3uKxkjTwsUx_20261210_015758.jpg',
+              width: double.infinity,
+              height: 180,
+              fit: BoxFit.cover,
+            ),
+            SizedBox(height: 10),
             CircleAvatar(
               radius: 30,
               backgroundColor: Colors.amber,
               child: Text(widget.name.isEmpty ? 'ت' : widget.name[0], style: TextStyle(fontSize: 28, color: Colors.black, fontWeight: FontWeight.bold)),
             ),
             SizedBox(height: 5),
-            Text('تكتكي', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
             Text('اهلا ${widget.name} - انت ${widget.type} - تم التأكيد ✅'),
             Text('${widget.phone}'),
             Text('سبع البور + 15 كم'),
@@ -355,7 +372,7 @@ class _HomePageState extends State<HomePage> {
             Text('دوس على الخريطة حتى تحدد مكانك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 10),
             SizedBox(
-              height: 300,
+              height: 280,
               child: FlutterMap(
                 mapController: mapCtrl,
                 options: MapOptions(
