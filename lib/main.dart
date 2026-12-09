@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -37,23 +38,25 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Future<void> saveAndGo() async {
+  void goToCode() {
     if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
       showMsg('اكتب اسمك ورقمك');
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('name', nameCtrl.text);
-    await prefs.setString('phone', phoneCtrl.text);
-    await prefs.setString('type', userType);
-    await prefs.setString('tuktuk', tuktukCtrl.text);
-    Navigator.pushReplacement(
+    if (userType == 'سائق' && tuktukCtrl.text.isEmpty) {
+      showMsg('اكتب رقم التكتك');
+      return;
+    }
+    String code = (1000 + Random().nextInt(9000)).toString();
+    Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (c) => HomePage(
+        builder: (c) => CodePage(
           name: nameCtrl.text,
           phone: phoneCtrl.text,
           type: userType,
+          tuktuk: tuktukCtrl.text,
+          correctCode: code,
         ),
       ),
     );
@@ -79,8 +82,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 style: TextStyle(fontSize: 50, color: Colors.black, fontWeight: FontWeight.bold),
               ),
             ),
-            SizedBox(height: 10),
-            Text('صورتك راح تطلع اول حرف من اسمك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 20),
             Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             SizedBox(height: 10),
@@ -151,20 +152,127 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                   ),
                   SizedBox(height: 10),
-                  Text('السائق: راح توصلك طلبات الزبائن', style: TextStyle(color: Colors.grey)),
+                  Text('السائق: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
                 ],
               ),
             if (userType == 'زبون')
-              Text('الزبون: راح تطلب تكتك، وتشوف السائق جاي عليك', style: TextStyle(color: Colors.grey)),
+              Text('الزبون: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 30),
             SizedBox(
               width: double.infinity,
               height: 60,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                onPressed: saveAndGo,
-                child: Text('سجل دخول - $userType', style: TextStyle(fontSize: 22, color: Colors.black)),
+                onPressed: goToCode,
+                child: Text('ارسل الكود - $userType', style: TextStyle(fontSize: 22, color: Colors.black)),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CodePage extends StatefulWidget {
+  final String name;
+  final String phone;
+  final String type;
+  final String tuktuk;
+  final String correctCode;
+  const CodePage({super.key, required this.name, required this.phone, required this.type, required this.tuktuk, required this.correctCode});
+  @override
+  State<CodePage> createState() => _CodePageState();
+}
+
+class _CodePageState extends State<CodePage> {
+  TextEditingController codeCtrl = TextEditingController();
+
+  void showMsg(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> checkCode() async {
+    if (codeCtrl.text == widget.correctCode) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('name', widget.name);
+      await prefs.setString('phone', widget.phone);
+      await prefs.setString('type', widget.type);
+      await prefs.setString('tuktuk', widget.tuktuk);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (c) => HomePage(
+            name: widget.name,
+            phone: widget.phone,
+            type: widget.type,
+          ),
+        ),
+      );
+    } else {
+      showMsg('الكود غلط - جرب مرة ثانية');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            SizedBox(height: 60),
+            Text('تكتكي', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
+            SizedBox(height: 20),
+            Icon(Icons.sms, size: 80, color: Colors.amber),
+            SizedBox(height: 20),
+            Text('دزينا كود على رقمك', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text('${widget.phone}', style: TextStyle(fontSize: 18)),
+            Text('انت ${widget.type} - ${widget.name}', style: TextStyle(color: Colors.grey)),
+            SizedBox(height: 20),
+            Container(
+              padding: EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.amber[100],
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                children: [
+                  Text('الكود مالك للتجربة:', style: TextStyle(color: Colors.grey)),
+                  Text(widget.correctCode, style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, letterSpacing: 5)),
+                  Text('هسه يطلع هنا للتجربة، بعدين يجي SMS حقيقي', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+            ),
+            SizedBox(height: 20),
+            TextField(
+              controller: codeCtrl,
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 30, letterSpacing: 10, fontWeight: FontWeight.bold),
+              decoration: InputDecoration(
+                labelText: 'اكتب الكود - 4 ارقام',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 60,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+                onPressed: checkCode,
+                child: Text('تأكيد الكود', style: TextStyle(fontSize: 22, color: Colors.black)),
+              ),
+            ),
+            SizedBox(height: 15),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text('غير الرقم'),
             ),
           ],
         ),
@@ -240,7 +348,7 @@ class _HomePageState extends State<HomePage> {
             ),
             SizedBox(height: 5),
             Text('تكتكي', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-            Text('اهلا ${widget.name} - انت ${widget.type}'),
+            Text('اهلا ${widget.name} - انت ${widget.type} - تم التأكيد ✅'),
             Text('${widget.phone}'),
             Text('سبع البور + 15 كم'),
             SizedBox(height: 5),
@@ -297,7 +405,6 @@ class _HomePageState extends State<HomePage> {
             ),
             SizedBox(height: 10),
             Text(status, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text(isDriver ? 'انت سائق - انتظرك طلب جديد' : 'ازرق = انت - اصفر = السائق'),
             SizedBox(height: 10),
             Padding(
               padding: EdgeInsets.all(10),
