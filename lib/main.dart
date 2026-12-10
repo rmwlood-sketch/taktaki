@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
 
 void main() {
   runApp(const TaktakiApp());
@@ -31,11 +33,32 @@ class _RegisterPageState extends State<RegisterPage> {
   TextEditingController phoneCtrl = TextEditingController();
   TextEditingController tuktukCtrl = TextEditingController();
   String userType = 'زبون';
+  String? driverPhotoPath;
+  String? tuktukPhotoPath;
+  final ImagePicker picker = ImagePicker();
 
   void showMsg(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> pickDriverPhoto() async {
+    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
+    if (img != null) {
+      setState(() {
+        driverPhotoPath = img.path;
+      });
+      showMsg('تم رفع صورتك');
+    }
+  }
+
+  Future<void> pickTuktukPhoto() async {
+    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
+    if (img != null) {
+      setState(() {
+        tuktukPhotoPath = img.path;
+      });
+      showMsg('تم رفع صورة التكتك');
+    }
   }
 
   void goToCode() {
@@ -45,6 +68,10 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     if (userType == 'سائق' && tuktukCtrl.text.isEmpty) {
       showMsg('اكتب رقم التكتك');
+      return;
+    }
+    if (userType == 'سائق' && driverPhotoPath == null) {
+      showMsg('السائق لازم يرفع صورته');
       return;
     }
     String code = (1000 + Random().nextInt(9000)).toString();
@@ -57,6 +84,8 @@ class _RegisterPageState extends State<RegisterPage> {
           type: userType,
           tuktuk: tuktukCtrl.text,
           correctCode: code,
+          driverPhotoPath: driverPhotoPath,
+          tuktukPhotoPath: tuktukPhotoPath,
         ),
       ),
     );
@@ -81,14 +110,69 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   Text('تكتي في سبع البور', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   SizedBox(height: 15),
-                  CircleAvatar(
-                    radius: 45,
-                    backgroundColor: Colors.amber,
-                    child: Text(
-                      nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
-                      style: TextStyle(fontSize: 35, color: Colors.black, fontWeight: FontWeight.bold),
+                  if (userType == 'زبون')
+                    Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 45,
+                          backgroundColor: Colors.amber,
+                          child: Text(
+                            nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
+                            style: TextStyle(fontSize: 35, color: Colors.black, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text('الزبون بدون صورة - خصوصية', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      ],
                     ),
-                  ),
+                  if (userType == 'سائق')
+                    Column(
+                      children: [
+                        GestureDetector(
+                          onTap: pickDriverPhoto,
+                          child: CircleAvatar(
+                            radius: 55,
+                            backgroundColor: Colors.amber,
+                            backgroundImage: driverPhotoPath != null ? FileImage(File(driverPhotoPath!)) : null,
+                            child: driverPhotoPath == null
+                                ? Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.camera_alt, size: 30, color: Colors.black),
+                                      Text('صورتك', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                                    ],
+                                  )
+                                : null,
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text('دوس على الدائرة حتى ترفع صورتك', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        SizedBox(height: 10),
+                        GestureDetector(
+                          onTap: pickTuktukPhoto,
+                          child: Container(
+                            width: double.infinity,
+                            height: 100,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(10),
+                              image: tuktukPhotoPath != null
+                                  ? DecorationImage(image: FileImage(File(tuktukPhotoPath!)), fit: BoxFit.cover)
+                                  : null,
+                            ),
+                            child: tuktukPhotoPath == null
+                                ? Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.local_taxi, size: 30),
+                                      Text('دوس هنا حتى ترفع صورة التكتك'),
+                                    ],
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
                   SizedBox(height: 15),
                   Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   SizedBox(height: 10),
@@ -159,11 +243,11 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                         ),
                         SizedBox(height: 10),
-                        Text('السائق: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
+                        Text('السائق: لازم يرفع صورته وصورة التكتك', style: TextStyle(color: Colors.grey)),
                       ],
                     ),
                   if (userType == 'زبون')
-                    Text('الزبون: راح يجيك كود على رقمك', style: TextStyle(color: Colors.grey)),
+                    Text('الزبون: بدون صورة - السائق ما يشوف صورتك', style: TextStyle(color: Colors.grey)),
                   SizedBox(height: 25),
                   SizedBox(
                     width: double.infinity,
@@ -190,7 +274,9 @@ class CodePage extends StatefulWidget {
   final String type;
   final String tuktuk;
   final String correctCode;
-  const CodePage({super.key, required this.name, required this.phone, required this.type, required this.tuktuk, required this.correctCode});
+  final String? driverPhotoPath;
+  final String? tuktukPhotoPath;
+  const CodePage({super.key, required this.name, required this.phone, required this.type, required this.tuktuk, required this.correctCode, this.driverPhotoPath, this.tuktukPhotoPath});
   @override
   State<CodePage> createState() => _CodePageState();
 }
@@ -209,6 +295,8 @@ class _CodePageState extends State<CodePage> {
       await prefs.setString('phone', widget.phone);
       await prefs.setString('type', widget.type);
       await prefs.setString('tuktuk', widget.tuktuk);
+      if (widget.driverPhotoPath != null) await prefs.setString('driverPhoto', widget.driverPhotoPath!);
+      if (widget.tuktukPhotoPath != null) await prefs.setString('tuktukPhoto', widget.tuktukPhotoPath!);
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -216,6 +304,8 @@ class _CodePageState extends State<CodePage> {
             name: widget.name,
             phone: widget.phone,
             type: widget.type,
+            driverPhotoPath: widget.driverPhotoPath,
+            tuktukPhotoPath: widget.tuktukPhotoPath,
           ),
         ),
       );
@@ -297,7 +387,9 @@ class HomePage extends StatefulWidget {
   final String name;
   final String phone;
   final String type;
-  const HomePage({super.key, required this.name, required this.phone, required this.type});
+  final String? driverPhotoPath;
+  final String? tuktukPhotoPath;
+  const HomePage({super.key, required this.name, required this.phone, required this.type, this.driverPhotoPath, this.tuktukPhotoPath});
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -359,15 +451,58 @@ class _HomePageState extends State<HomePage> {
               fit: BoxFit.cover,
             ),
             SizedBox(height: 10),
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: Colors.amber,
-              child: Text(widget.name.isEmpty ? 'ت' : widget.name[0], style: TextStyle(fontSize: 28, color: Colors.black, fontWeight: FontWeight.bold)),
-            ),
+            if (isDriver && widget.driverPhotoPath != null)
+              Column(
+                children: [
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundImage: FileImage(File(widget.driverPhotoPath!)),
+                  ),
+                  Text('انت سائق - صورتك تطلع للزبون ✅'),
+                ],
+              ),
+            if (!isDriver)
+              Column(
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: Colors.amber,
+                    child: Text(widget.name.isEmpty ? 'ت' : widget.name[0], style: TextStyle(fontSize: 28, color: Colors.black, fontWeight: FontWeight.bold)),
+                  ),
+                  Text('انت زبون - بدون صورة - السائق ما يشوف صورتك ✅'),
+                ],
+              ),
             SizedBox(height: 5),
             Text('اهلا ${widget.name} - انت ${widget.type} - تم التأكيد ✅'),
             Text('${widget.phone}'),
             Text('سبع البور + 15 كم'),
+            if (!isDriver && widget.driverPhotoPath != null)
+              Container(
+                margin: EdgeInsets.all(10),
+                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(color: Colors.amber[100], borderRadius: BorderRadius.circular(10)),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundImage: FileImage(File(widget.driverPhotoPath!)),
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('السائق: ${widget.name}', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text('رقم التكتك: 1234 - تقييم ⭐⭐⭐⭐⭐'),
+                          Text('هاي صورة السائق - تشوفها انت بس'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (!isDriver)
+              Text('الزبون يشوف صورة السائق ✅ - السائق ما يشوف صورة الزبون ❌', style: TextStyle(color: Colors.grey, fontSize: 12)),
             SizedBox(height: 5),
             Text('دوس على الخريطة حتى تحدد مكانك', style: TextStyle(color: Colors.grey)),
             SizedBox(height: 10),
