@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "535239264948",
+    "project_id": "taktaki-337f9",
+    "storage_bucket": "taktaki-337f9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:535239264948:android:c3f5e2eb507777fcf4e5e1",
+        "android_client_info": {
+          "package_name": "com.example.taktaki"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7zQ8c0hT2bgtoQji0f343cbJx_pVgnx8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
