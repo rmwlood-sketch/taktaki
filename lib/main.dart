@@ -432,7 +432,6 @@ class _CodePageState extends State<CodePage> {
     );
   }
 }
-
 class HomePage extends StatefulWidget {
   final String name;
   final String phone;
@@ -450,7 +449,6 @@ class _HomePageState extends State<HomePage> {
   int price = 1500;
   double distanceKm = 0;
   bool inside = true;
-
   LatLng sabaaCenter = LatLng(33.4300, 44.3000);
 
   void calcPrice(LatLng p) {
@@ -476,7 +474,7 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('دوس على الخريطة، وين تريد تروح؟')));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم طلب التكتك، السعر $price دينار، السائق جايك')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم طلب التكتك، السعر $price دينار')));
   }
 
   void logout() async {
@@ -495,9 +493,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text('تكتكي - اهلا ${widget.name}'),
         backgroundColor: Colors.amber,
-        actions: [
-          IconButton(onPressed: logout, icon: Icon(Icons.logout)),
-        ],
+        actions: [IconButton(onPressed: logout, icon: Icon(Icons.logout))],
       ),
       body: Column(
         children: [
@@ -506,12 +502,7 @@ class _HomePageState extends State<HomePage> {
             color: Colors.amber[100],
             child: Row(
               children: [
-                if (widget.type == 'سائق' && widget.driverPhotoPath != null)
-                  CircleAvatar(radius: 25, backgroundImage: FileImage(File(widget.driverPhotoPath!))),
-                if (widget.type == 'سائق' && widget.driverPhotoPath == null)
-                  CircleAvatar(radius: 25, child: Icon(Icons.person)),
-                if (widget.type == 'زبون')
-                  CircleAvatar(radius: 25, child: Text(widget.name.isEmpty ? 'ت' : widget.name[0])),
+                CircleAvatar(radius: 25, child: Text(widget.name.isEmpty ? 'ت' : widget.name[0])),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -535,24 +526,11 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                ),
+                TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
                 MarkerLayer(
                   markers: [
-                    Marker(
-                      point: sabaaCenter,
-                      width: 60,
-                      height: 60,
-                      child: Icon(Icons.location_on, color: Colors.red, size: 40),
-                    ),
-                    if (pickedPoint != null)
-                      Marker(
-                        point: pickedPoint!,
-                        width: 60,
-                        height: 60,
-                        child: Icon(Icons.flag, color: Colors.green, size: 40),
-                      ),
+                    Marker(point: sabaaCenter, width: 60, height: 60, child: Icon(Icons.location_on, color: Colors.red, size: 40)),
+                    if (pickedPoint != null) Marker(point: pickedPoint!, width: 60, height: 60, child: Icon(Icons.flag, color: Colors.green, size: 40)),
                   ],
                 ),
               ],
@@ -563,266 +541,7 @@ class _HomePageState extends State<HomePage> {
             color: Colors.white,
             child: Column(
               children: [
-                Text(
-                  pickedPoint == null ? 'دوس على الخريطة، وين تريد تروح؟' : inside ? 'داخل سبع البور - ثابت' : 'خارج سبع البور - ${distanceKm.toStringAsFixed(1)} كم',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 5),
-                Text('السعر: $price دينار', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
-                SizedBox(height: 5),
-                Text('داخل سبع البور 1500 ثابت | خارج 2500 + 500 كل 2 كم - GPS يحسب، مو انت', style: TextStyle(color: Colors.grey, fontSize: 12), textAlign: TextAlign.center),
-                SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                    onPressed: orderNow,
-                    child: Text('اطلب تكتك - $price دينار', style: TextStyle(fontSize: 20, color: Colors.black)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  class CodePage extends StatefulWidget {
-  final String name;
-  final String phone;
-  final String type;
-  final String tuktuk;
-  final String verificationId;
-  final String? driverPhotoPath;
-  final String? tuktukPhotoPath;
-  const CodePage({super.key, required this.name, required this.phone, required this.type, required this.tuktuk, required this.verificationId, this.driverPhotoPath, this.tuktukPhotoPath});
-  @override
-  State<CodePage> createState() => _CodePageState();
-}
-
-class _CodePageState extends State<CodePage> {
-  TextEditingController codeCtrl = TextEditingController();
-  bool isChecking = false;
-
-  void showMsg(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  void checkCode() async {
-    if (codeCtrl.text.length < 6) {
-      showMsg('اكتب الكود 6 ارقام اللي اجاك SMS');
-      return;
-    }
-    setState(() {
-      isChecking = true;
-    });
-    try {
-      PhoneAuthCredential credential = PhoneAuthProvider.credential(
-        verificationId: widget.verificationId,
-        smsCode: codeCtrl.text.trim(),
-      );
-      await FirebaseAuth.instance.signInWithCredential(credential);
-      if (!mounted) return;
-      showMsg('تم التأكيد، اهلا بيك ${widget.name}');
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => HomePage(
-            name: widget.name,
-            phone: widget.phone,
-            type: widget.type,
-            driverPhotoPath: widget.driverPhotoPath,
-            tuktukPhotoPath: widget.tuktukPhotoPath,
-          ),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        isChecking = false;
-      });
-      showMsg('الكود غلط، تأكد من SMS وحاول مرة ثانية');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('تأكيد الرقم'), backgroundColor: Colors.amber),
-      body: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Text('دزينا الكود SMS على', style: TextStyle(fontSize: 18)),
-            SizedBox(height: 5),
-            Text(widget.phone, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            SizedBox(height: 5),
-            Text('افتح الرسائل بالتلفون، واكتب الكود هنا', style: TextStyle(color: Colors.grey)),
-            SizedBox(height: 25),
-            TextField(
-              controller: codeCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 30, letterSpacing: 10),
-              decoration: InputDecoration(
-                labelText: 'الكود 6 ارقام',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                onPressed: isChecking ? null : checkCode,
-                child: Text(isChecking ? 'جاري التأكيد...' : 'تأكيد ودخول', style: TextStyle(fontSize: 20, color: Colors.black)),
-              ),
-            ),
-            SizedBox(height: 15),
-            Text('اذا ما اجاك الكود، انتظر دقيقة، وتأكد من الشبكة', style: TextStyle(color: Colors.grey)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class HomePage extends StatefulWidget {
-  final String name;
-  final String phone;
-  final String type;
-  final String? driverPhotoPath;
-  final String? tuktukPhotoPath;
-  const HomePage({super.key, required this.name, required this.phone, required this.type, this.driverPhotoPath, this.tuktukPhotoPath});
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  LatLng center = LatLng(33.4300, 44.3000);
-  LatLng? pickedPoint;
-  int price = 1500;
-  double distanceKm = 0;
-  bool inside = true;
-
-  LatLng sabaaCenter = LatLng(33.4300, 44.3000);
-
-  void calcPrice(LatLng p) {
-    final Distance dist = Distance();
-    double km = dist.as(LengthUnit.Kilometer, sabaaCenter, p);
-    setState(() {
-      pickedPoint = p;
-      distanceKm = km;
-      if (km <= 15) {
-        inside = true;
-        price = 1500;
-      } else {
-        inside = false;
-        double extra = km - 15;
-        int blocks = (extra / 2).ceil();
-        price = 2500 + (blocks * 500);
-      }
-    });
-  }
-
-  void orderNow() {
-    if (pickedPoint == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('دوس على الخريطة، وين تريد تروح؟')));
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم طلب التكتك، السعر $price دينار، السائق جايك')));
-  }
-
-  void logout() async {
-    await FirebaseAuth.instance.signOut();
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (c) => RegisterPage()),
-      (r) => false,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('تكتكي - اهلا ${widget.name}'),
-        backgroundColor: Colors.amber,
-        actions: [
-          IconButton(onPressed: logout, icon: Icon(Icons.logout)),
-        ],
-      ),
-      body: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(12),
-            color: Colors.amber[100],
-            child: Row(
-              children: [
-                if (widget.type == 'سائق' && widget.driverPhotoPath != null)
-                  CircleAvatar(radius: 25, backgroundImage: FileImage(File(widget.driverPhotoPath!))),
-                if (widget.type == 'سائق' && widget.driverPhotoPath == null)
-                  CircleAvatar(radius: 25, child: Icon(Icons.person)),
-                if (widget.type == 'زبون')
-                  CircleAvatar(radius: 25, child: Text(widget.name.isEmpty ? 'ت' : widget.name[0])),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${widget.name} - ${widget.type}', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text(widget.phone, style: TextStyle(color: Colors.grey)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: center,
-                initialZoom: 13,
-                onTap: (tapPos, point) {
-                  calcPrice(point);
-                },
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: sabaaCenter,
-                      width: 60,
-                      height: 60,
-                      child: Icon(Icons.location_on, color: Colors.red, size: 40),
-                    ),
-                    if (pickedPoint != null)
-                      Marker(
-                        point: pickedPoint!,
-                        width: 60,
-                        height: 60,
-                        child: Icon(Icons.flag, color: Colors.green, size: 40),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.all(15),
-            color: Colors.white,
-            child: Column(
-              children: [
-                Text(
-                  pickedPoint == null ? 'دوس على الخريطة، وين تريد تروح؟' : inside ? 'داخل سبع البور - ثابت' : 'خارج سبع البور - ${distanceKm.toStringAsFixed(1)} كم',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                Text(pickedPoint == null ? 'دوس على الخريطة، وين تريد تروح؟' : inside ? 'داخل سبع البور - ثابت' : 'خارج سبع البور - ${distanceKm.toStringAsFixed(1)} كم', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 SizedBox(height: 5),
                 Text('السعر: $price دينار', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
                 SizedBox(height: 5),
@@ -845,4 +564,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-  }    
