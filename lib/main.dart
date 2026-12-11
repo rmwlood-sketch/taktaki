@@ -426,7 +426,7 @@ class _MainHomePageState extends State<MainHomePage> {
 }
 
 class OrderPage extends StatefulWidget {
-  final VoidCallback onOrder;
+  final Future<void> Function() onOrder;
   const OrderPage({super.key, required this.onOrder});
   @override
   State<OrderPage> createState() => _OrderPageState();
@@ -516,11 +516,11 @@ class AdminPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0F2233),
       appBar: AppBar(title: const Text('الادارة - تكتكي'), backgroundColor: Colors.black),
-      body: StreamBuilder<QuerySnapshot>(
+      body: StreamBuilder(
         stream: FirebaseFirestore.instance.collection('orders').orderBy('time', descending: true).snapshots(),
         builder: (context, snap) {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator(color: Color(0xFFFFC400)));
-          final docs = snap.data!.docs;
+          final docs = (snap.data as dynamic).docs as List;
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
