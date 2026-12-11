@@ -1,9 +1,7 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const TaktakiApp());
@@ -14,12 +12,20 @@ class TaktakiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'تكتكي',
-      home: RegisterPage(),
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF111111),
+        primaryColor: const Color(0xFFFFC400),
+        fontFamily: 'Cairo',
+      ),
+      home: const RegisterPage(),
     );
   }
 }
 
+// صفحة التسجيل - زبون / سائق / ادارة
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
   @override
@@ -27,257 +33,249 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  TextEditingController nameCtrl = TextEditingController();
-  TextEditingController phoneCtrl = TextEditingController();
-  TextEditingController tuktukCtrl = TextEditingController();
-  String userType = 'زبون';
-  String? driverPhotoPath;
-  String? tuktukPhotoPath;
-  final ImagePicker picker = ImagePicker();
+  String role = 'زبون';
+  String name = '';
+  String phone = '';
 
-  void showMsg(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-  }
-
-  Future<void> pickDriverPhoto() async {
-    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
-    if (img != null) {
-      setState(() {
-        driverPhotoPath = img.path;
-      });
-      showMsg('تم رفع صورتك');
-    }
-  }
-
-  Future<void> pickTuktukPhoto() async {
-    final XFile? img = await picker.pickImage(source: ImageSource.gallery);
-    if (img != null) {
-      setState(() {
-        tuktukPhotoPath = img.path;
-      });
-      showMsg('تم رفع صورة التكتك');
-    }
-  }
-
-  void goToCode() async {
-    if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
-      showMsg('اكتب اسمك ورقمك');
-      return;
-    }
-    if (userType == 'سائق' && tuktukCtrl.text.isEmpty) {
-      showMsg('اكتب رقم التكتك');
-      return;
-    }
-    if (userType == 'سائق' && driverPhotoPath == null) {
-      showMsg('السائق لازم يرفع صورته');
-      return;
-    }
-    if (userType == 'سائق') {
-      String msg = 'مرحبا، اريد التسجيل كابتن في تطبيق تكتكي\nالاسم: ${nameCtrl.text}\nالرقم: ${phoneCtrl.text}\nرقم التكتك: ${tuktukCtrl.text}';
-      String url = 'https://wa.me/9647892333849?text=${Uri.encodeComponent(msg)}';
-      final Uri uri = Uri.parse(url);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        showMsg('ما كدرت افتح الواتساب');
-      }
-      return;
-    }
-    goToHome();
-  }
-
-  void goToHome() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (c) => HomePage(
-          name: nameCtrl.text,
-          phone: phoneCtrl.text,
-          type: userType,
-          driverPhotoPath: driverPhotoPath,
-          tuktukPhotoPath: tuktukPhotoPath,
-        ),
-      ),
-    );
+  Future<void> openWhatsAppDriver() async {
+    final msg = Uri.encodeComponent('مرحبا، انا سائق تكتك، اريد التسجيل في تكتكي. اسمي: $name، رقمي: $phone');
+    final url = Uri.parse('https://wa.me/9647892333849?text=$msg');
+    await launchUrl(url, mode: LaunchMode.externalApplication);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Image.asset(
-              'Meta_AI_AQP5p7eLtF1fZySJJft25_TglSF-kMmbauDRfZ7P20JEV96sItrXSjufaRXaINrRo41ekJLdqrStr3uKxkjTwsUx_20261210_015758.jpg',
-              width: double.infinity,
-              height: 260,
-              fit: BoxFit.cover,
-            ),
-            Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
+      backgroundColor: const Color(0xFF111111),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              const Text('تكتكي في سبع البور', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white)),
+              const Text('تكتك سبع البور، يوصلك وين ما تريد', style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 16),
+              Row(
                 children: [
-                  Text('تكتي في سبع البور', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 15),
-                  if (userType == 'زبون')
-                    Column(
-                      children: [
-                        CircleAvatar(
-                          radius: 45,
-                          backgroundColor: Colors.amber,
-                          child: Text(
-                            nameCtrl.text.isEmpty ? 'ت' : nameCtrl.text[0],
-                            style: TextStyle(fontSize: 35, color: Colors.black, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text('الزبون بدون صورة - خصوصية', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                      ],
-                    ),
-                  if (userType == 'سائق')
-                    Column(
-                      children: [
-                        GestureDetector(
-                          onTap: pickDriverPhoto,
-                          child: CircleAvatar(
-                            radius: 55,
-                            backgroundColor: Colors.amber,
-                            backgroundImage: driverPhotoPath != null ? FileImage(File(driverPhotoPath!)) : null,
-                            child: driverPhotoPath == null
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.camera_alt, size: 30, color: Colors.black),
-                                      Text('صورتك', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-                                    ],
-                                  )
-                                : null,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text('دوس على الدائرة حتى ترفع صورتك', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                        SizedBox(height: 10),
-                        GestureDetector(
-                          onTap: pickTuktukPhoto,
-                          child: Container(
-                            width: double.infinity,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(10),
-                              image: tuktukPhotoPath != null
-                                  ? DecorationImage(image: FileImage(File(tuktukPhotoPath!)), fit: BoxFit.cover)
-                                  : null,
-                            ),
-                            child: tuktukPhotoPath == null
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.local_taxi, size: 30),
-                                      Text('دوس هنا حتى ترفع صورة التكتك'),
-                                    ],
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                  SizedBox(height: 15),
-                  Text('انت شنو؟', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  _roleBtn('زبون'),
+                  const SizedBox(width: 8),
+                  _roleBtn('سائق'),
+                  const SizedBox(width: 8),
+                  _roleBtn('الإدارة'),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                width: 140, height: 140,
+                decoration: const BoxDecoration(color: Color(0xFFFFC400), shape: BoxShape.circle),
+                child: const Center(child: Text('ش', style: TextStyle(fontSize: 60, fontWeight: FontWeight.bold, color: Colors.black))),
+              ),
+              const Text('الزبون بدون صورة - خصوصية', style: TextStyle(color: Colors.white54)),
+              const SizedBox(height: 20),
+              const Text('انت شنو؟', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              TextField(
+                onChanged: (v) => name = v,
+                textAlign: TextAlign.right,
+                decoration: const InputDecoration(labelText: 'اسمك الكامل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.person)),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                onChanged: (v) => phone = v,
+                keyboardType: TextInputType.phone,
+                textAlign: TextAlign.right,
+                decoration: const InputDecoration(labelText: 'رقم الموبايل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.phone)),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity, height: 56,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+                  onPressed: () {
+                    if (role == 'الإدارة') {
+                      if (phone.trim() == '07892333849') {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage()));
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذه الصفحة للادارة فقط')));
+                      }
+                      return;
+                    }
+                    if (role == 'سائق') {
+                      openWhatsAppDriver();
+                      return;
+                    }
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => HomePage(name: name, phone: phone)));
+                  },
+                  child: Text(role == 'سائق' ? 'سجل كابتن عبر واتساب' : role == 'الإدارة' ? 'دخول الادارة' : 'دخول كزبون - بدون كود', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text('الزبون: تدخل مباشرة للخريطة، بدون كود', style: TextStyle(color: Colors.white54)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _roleBtn(String t) {
+    bool sel = role == t;
+    return Expanded(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(backgroundColor: sel ? const Color(0xFFFFC400) : Colors.transparent, foregroundColor: sel ? Colors.black : const Color(0xFFFFC400), side: const BorderSide(color: Color(0xFFFFC400)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+        onPressed: () => setState(() => role = t),
+        child: Text(t, style: const TextStyle(fontWeight: FontWeight.bold)),
+      ),
+    );
+  }
+}
+
+// الصفحة الرئيسية - نفس الصورة اللي دزيتها
+class HomePage extends StatefulWidget {
+  final String name;
+  final String phone;
+  const HomePage({super.key, required this.name, required this.phone});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  LatLng center = const LatLng(33.4300, 44.3400);
+  String fromText = 'مركز سبع البور';
+  String toText = 'اختر الوجهة';
+  String myName = '';
+
+  int calcPrice() {
+    return 1000;
+  }
+
+  Future<void> callEmergency() async {
+    final url = Uri.parse('tel:911');
+    await launchUrl(url);
+  }
+
+  Future<void> orderViaWhatsApp() async {
+    final msg = Uri.encodeComponent('طلب تكتك جديد من تكتكي. الاسم: ${myName.isEmpty ? widget.name : myName}، من: $fromText، الى: $toText، السعر: ${calcPrice()} دينار');
+    final url = Uri.parse('https://wa.me/9647892333849?text=$msg');
+    await launchUrl(url, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    myName = widget.name;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF111111),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: userType == 'زبون' ? Colors.amber : Colors.grey[300],
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              userType = 'زبون';
-                            });
-                          },
-                          child: Text('زبون', style: TextStyle(fontSize: 20, color: Colors.black)),
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: userType == 'سائق' ? Colors.amber : Colors.grey[300],
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              userType = 'سائق';
-                            });
-                          },
-                          child: Text('سائق', style: TextStyle(fontSize: 20, color: Colors.black)),
-                        ),
+                      const Icon(Icons.directions_car, color: Color(0xFFFFC400), size: 36),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: const [
+                          Text('تكتكي', style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFFFFC400))),
+                          Text('تكتك سبع البور، يوصلك وين ما تريد', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        ],
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
-                  TextField(
-                    controller: nameCtrl,
-                    onChanged: (v) {
-                      setState(() {});
-                    },
-                    decoration: InputDecoration(
-                      labelText: 'اسمك الكامل',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person),
-                    ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _topBtn('زبون', true),
+                      const SizedBox(width: 8),
+                      _topBtn('سائق', false),
+                      const SizedBox(width: 8),
+                      _topBtn('الإدارة', false),
+                    ],
                   ),
-                  SizedBox(height: 15),
-                  TextField(
-                    controller: phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      labelText: 'رقم الموبايل',
-                      hintText: '07819806494',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.phone),
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  if (userType == 'سائق')
-                    Column(
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: const Color(0xFF1A1A1A), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white12)),
+                    child: Column(
                       children: [
-                        TextField(
-                          controller: tuktukCtrl,
-                          decoration: InputDecoration(
-                            labelText: 'رقم التكتك',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.local_taxi),
+                        Row(
+                          children: [
+                            _mapBtn('حدد موقعي', true, () {
+                              setState(() => fromText = 'موقعي الحالي - مركز سبع البور');
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديد موقعك: مركز سبع البور')));
+                            }),
+                            const SizedBox(width: 8),
+                            _mapBtn('الوجهة', false, () {
+                              setState(() => toText = 'مستشفى سبع البور');
+                            }),
+                            const SizedBox(width: 8),
+                            _mapBtn('نقطة الانطلاق', false, () {
+                              setState(() => fromText = 'مركز سبع البور');
+                            }),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          height: 280,
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24, style: BorderStyle.solid)),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: FlutterMap(
+                              options: MapOptions(initialCenter: center, initialZoom: 14),
+                              children: [
+                                TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
+                                MarkerLayer(markers: [Marker(point: center, width: 60, height: 60, child: const Icon(Icons.location_on, color: Color(0xFFFFC400), size: 50))]),
+                              ],
+                            ),
                           ),
                         ),
-                        SizedBox(height: 10),
-                        Text('السائق: لازم يرفع صورته وصورة التكتك', style: TextStyle(color: Colors.grey)),
+                        const SizedBox(height: 8),
+                        const Text('اضغط "حدد موقعي" أو اضغط على الخريطة لتحديد نقطة الانطلاق. الخريطة تخطيطية للتجربة.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
                       ],
                     ),
-                  if (userType == 'زبون')
-                    Text('الزبون: بدون صورة - السائق ما يشوف صورتك', style: TextStyle(color: Colors.grey)),
-                  SizedBox(height: 25),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('اسمك (يشوفه السائق)', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    onChanged: (v) => myName = v,
+                    textAlign: TextAlign.right,
+                    decoration: InputDecoration(hintText: 'مثلاً: علي', filled: true, fillColor: const Color(0xFF1A1A1A), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                  ),
+                  const SizedBox(height: 16),
                   SizedBox(
-                    width: double.infinity,
-                    height: 60,
+                    height: 56,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                      onPressed: goToCode,
-                      child: Text(
-                        userType == 'سائق' ? 'سجل كابتن عبر واتساب' : 'دخول كزبون - بدون كود',
-                        style: TextStyle(fontSize: 20, color: Colors.black),
-                      ),
+                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                      onPressed: orderViaWhatsApp,
+                      child: const Text('اطلب سائق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    userType == 'سائق' ? 'السائق: راح يحولك واتساب، مثل بلي، وترسل طلب التسجيل' : 'الزبون: تدخل مباشرة للخريطة، بدون كود',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
-                    textAlign: TextAlign.center,
-                  ),
+                  const SizedBox(height: 8),
+                  Text('السعر داخل سبع البور: ${calcPrice()} دينار. خارج سبع البور: 2000 + 500 لكل 2 كم. ماكو سائق متصل هسه. جرّب تسجّل كسائق وتشغّله من تبويب السائق.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  const SizedBox(height: 80),
                 ],
+              ),
+            ),
+            Positioned(
+              left: 16, bottom: 20,
+              child: GestureDetector(
+                onTap: callEmergency,
+                child: Container(
+                  width: 72, height: 72,
+                  decoration: BoxDecoration(color: const Color(0xFFFF6B6B), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+                  child: const Center(child: Text('911', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white))),
+                ),
               ),
             ),
           ],
@@ -285,159 +283,52 @@ class _RegisterPageState extends State<RegisterPage> {
       ),
     );
   }
-}
-class HomePage extends StatefulWidget {
-  final String name;
-  final String phone;
-  final String type;
-  final String? driverPhotoPath;
-  final String? tuktukPhotoPath;
-  const HomePage({super.key, required this.name, required this.phone, required this.type, this.driverPhotoPath, this.tuktukPhotoPath});
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
 
-class _HomePageState extends State<HomePage> {
-  LatLng center = LatLng(33.4300, 44.3000);
-  LatLng? dest;
-  double price = 0;
-  String priceText = 'اختار مكان الوصول على الخريطة';
-  TextEditingController destCtrl = TextEditingController();
-
-  double calcDistance(LatLng a, LatLng b) {
-    double R = 6371;
-    double dLat = (b.latitude - a.latitude) * 3.14159 / 180;
-    double dLng = (b.longitude - a.longitude) * 3.14159 / 180;
-    double x = dLat * dLat + (3.14159 / 180 * a.latitude).abs() * dLng * dLng;
-    double d = 2 * R * 3.14159 / 180 * 0.5;
-    double dist = 0;
-    double latDiff = (b.latitude - a.latitude).abs() * 111;
-    double lngDiff = (b.longitude - a.longitude).abs() * 111;
-    dist = (latDiff * latDiff + lngDiff * lngDiff);
-    dist = dist > 0 ? (dist) : 0;
-    return dist;
+  Widget _topBtn(String t, bool sel) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(color: sel ? const Color(0xFFFFC400) : Colors.transparent, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFFC400))),
+        child: Text(t, textAlign: TextAlign.center, style: TextStyle(color: sel ? Colors.black : const Color(0xFFFFC400), fontWeight: FontWeight.bold, fontSize: 16)),
+      ),
+    );
   }
 
-  void onTapMap(LatLng p) {
-    setState(() {
-      dest = p;
-      double dist = calcDistance(center, p);
-      double km = dist / 10;
-      if (km <= 15) {
-        price = 1500;
-        priceText = 'داخل سبع البور - السعر: 1500 دينار';
-      } else {
-        double extra = ((km - 15) / 2) * 500;
-        price = 2500 + extra;
-        priceText = 'خارج سبع البور - السعر: ${price.toInt()} دينار - المسافة: ${km.toStringAsFixed(1)} كم';
-      }
-    });
+  Widget _mapBtn(String t, bool sel, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(color: sel ? const Color(0xFFFFC400) : Colors.black, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white24)),
+          child: Text(t, textAlign: TextAlign.center, style: TextStyle(color: sel ? Colors.black : Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+        ),
+      ),
+    );
   }
+}
 
+class AdminPage extends StatelessWidget {
+  const AdminPage({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('تكتكي - ${widget.name}'),
-        backgroundColor: Colors.amber,
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            flex: 3,
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: center,
-                initialZoom: 13,
-                onTap: (tap, p) => onTapMap(p),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: center,
-                      width: 60,
-                      height: 60,
-                      child: Icon(Icons.location_on, size: 50, color: Colors.red),
-                    ),
-                    if (dest != null)
-                      Marker(
-                        point: dest!,
-                        width: 60,
-                        height: 60,
-                        child: Icon(Icons.flag, size: 50, color: Colors.green),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(15),
-              child: Column(
-                children: [
-                  Text('مرحبا ${widget.name}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  Text('نوع الحساب: ${widget.type} - رقمك: ${widget.phone}', style: TextStyle(color: Colors.grey)),
-                  SizedBox(height: 10),
-                  TextField(
-                    controller: destCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'وين تريد تروح؟ اكتب العنوان',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.location_on),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(15),
-                    decoration: BoxDecoration(color: Colors.amber[100], borderRadius: BorderRadius.circular(10)),
-                    child: Text(priceText, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
-                  ),
-                  SizedBox(height: 10),
-                  Text('دوس على الخريطة حتى تختار مكان الوصول - داخل سبع البور 1500، خارجها 2500 + 500 لكل 2 كم', style: TextStyle(color: Colors.grey), textAlign: TextAlign.center),
-                  SizedBox(height: 15),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 60,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
-                      onPressed: () {
-                        if (dest == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('اختار مكان الوصول على الخريطة اولاً')));
-                          return;
-                        }
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم طلب التكتك - السائق جايك - السعر: ${price.toInt()} دينار')));
-                      },
-                      child: Text('اطلب تكتك الآن - ${price.toInt()} دينار', style: TextStyle(fontSize: 20, color: Colors.black)),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        String msg = 'مرحبا، اريد تكتك من تكتكي - الاسم: ${widget.name} - الرقم: ${widget.phone} - الوجهة: ${destCtrl.text} - السعر: ${price.toInt()}';
-                        String url = 'https://wa.me/9647892333849?text=${Uri.encodeComponent(msg)}';
-                        final Uri uri = Uri.parse(url);
-                        if (await canLaunchUrl(uri)) {
-                          await launchUrl(uri, mode: LaunchMode.externalApplication);
-                        }
-                      },
-                      child: Text('اطلب عبر واتساب', style: TextStyle(fontSize: 18)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+      backgroundColor: const Color(0xFF111111),
+      appBar: AppBar(title: const Text('الادارة - تكتكي'), backgroundColor: Colors.black),
+      body: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('الطلبات اليوم: 0', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 8),
+            Text('السائقين: 0', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 8),
+            Text('الفلوس اليوم: 0 دينار - بالبداية مجاني', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 16),
+            Text('هذه نسخة تجريبية. النسخة الكاملة راح تربط الطلبات والسائقين بقاعدة بيانات.', style: TextStyle(color: Colors.white54)),
+          ],
+        ),
       ),
     );
   }
