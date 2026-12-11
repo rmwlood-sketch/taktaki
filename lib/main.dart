@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:geolocator/geolocator.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,9 +14,6 @@ void main() async {
   await messaging.requestPermission(alert: true, badge: true, sound: true);
   messaging.subscribeToTopic('drivers');
   messaging.subscribeToTopic('customers');
-  FirebaseMessaging.onMessage.listen((msg) {
-    print('اشعار جديد: ${msg.notification?.title}');
-  });
   runApp(const TaktakiApp());
 }
 
@@ -51,6 +49,33 @@ class _MainHomePageState extends State<MainHomePage> {
   String orderStatus = '';
   String tappedBtn = '';
   LatLng center = const LatLng(33.4300, 44.3400);
+  String locationText = 'موقعي الحالي: بغداد، العراق';
+
+  Future<void> getMyLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شغل الـ GPS من التلفون')));
+      return;
+    }
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم تنطي سماح للموقع حتى نجيب موقعك')));
+        return;
+      }
+    }
+    try {
+      Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      setState(() {
+        center = LatLng(pos.latitude, pos.longitude);
+        locationText = 'موقعي الحالي: ${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديد موقعك الحقيقي')));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما كدرنا نجيب موقعك، تأكد من النت والـ GPS')));
+    }
+  }
 
   Future<void> openWhatsAppDriver() async {
     final msg = Uri.encodeComponent('مرحبا، انا سائق تكتك، اريد التسجيل في تكتكي. اسمي: $name، رقمي: $phone');
@@ -68,7 +93,7 @@ class _MainHomePageState extends State<MainHomePage> {
       await FirebaseFirestore.instance.collection('orders').add({
         'name': name,
         'phone': phone,
-        'from': 'مركز سبع البور',
+        'from': locationText,
         'to': 'مستشفى سبع البور',
         'price': 1000,
         'status': 'new',
@@ -98,7 +123,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black),
                 onPressed: () { Navigator.pop(context); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون، اهلا بيك في تكتكي'))); },
                 child: const Text('دخول كزبون - بدون كود', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
@@ -130,7 +155,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366), foregroundColor: Colors.white, splashFactory: NoSplash.splashFactory),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366), foregroundColor: Colors.white),
                 onPressed: () { Navigator.pop(context); openWhatsAppDriver(); },
                 child: const Text('سجل كابتن عبر واتساب', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
@@ -158,7 +183,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black),
                 onPressed: () {
                   if (adminPass.trim() == adminSecret) {
                     Navigator.pop(context);
@@ -177,7 +202,7 @@ class _MainHomePageState extends State<MainHomePage> {
   }
 
   void showOrderPage() {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => OrderPage(onOrder: orderTaktak)));
+    Navigator.push(context, MaterialPageRoute(builder: (_) => OrderPage(onOrder: orderTaktak, startCenter: center)));
   }
 
   Widget pressableBtn({required String keyName, required Color normalColor, required Widget child, required VoidCallback onTap, double? height, EdgeInsetsGeometry? padding}) {
@@ -253,16 +278,19 @@ class _MainHomePageState extends State<MainHomePage> {
                           const SizedBox(height: 4),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
-                            children: const [
-                              Text('موقعي الحالي: بغداد، العراق', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                              SizedBox(width: 4),
-                              Icon(Icons.location_on, color: Colors.redAccent, size: 18),
+                            children: [
+                              Expanded(child: Text(locationText, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white70, fontSize: 13))),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.location_on, color: Colors.redAccent, size: 18),
                             ],
                           ),
                           const SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: const [Text('تحديد موقعي', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), SizedBox(width: 6), Icon(Icons.my_location, color: Color(0xFFFFC400), size: 18)])),
+                            child: GestureDetector(
+                              onTap: getMyLocation,
+                              child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: const [Text('تحديد موقعي - GPS حقيقي', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), SizedBox(width: 6), Icon(Icons.my_location, color: Color(0xFFFFC400), size: 18)])),
+                            ),
                           ),
                         ],
                       ),
@@ -427,15 +455,24 @@ class _MainHomePageState extends State<MainHomePage> {
 
 class OrderPage extends StatefulWidget {
   final Future<void> Function() onOrder;
-  const OrderPage({super.key, required this.onOrder});
+  final LatLng startCenter;
+  const OrderPage({super.key, required this.onOrder, required this.startCenter});
   @override
   State<OrderPage> createState() => _OrderPageState();
 }
 
 class _OrderPageState extends State<OrderPage> {
-  LatLng center = const LatLng(33.4300, 44.3400);
-  String fromText = 'مركز سبع البور';
+  late LatLng center;
+  String fromText = 'موقعي الحالي - GPS';
   String toText = 'اختر الوجهة';
+  @override
+  void initState() { super.initState(); center = widget.startCenter; }
+  Future<void> getLocationHere() async {
+    try {
+      Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      setState(() { center = LatLng(pos.latitude, pos.longitude); fromText = 'موقعي الحالي - ${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}'; });
+    } catch (e) {}
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -452,7 +489,7 @@ class _OrderPageState extends State<OrderPage> {
               child: Column(
                 children: [
                   Row(children: [
-                    _mapBtn('حدد موقعي', true, () { setState(() => fromText = 'موقعي الحالي - مركز سبع البور'); }),
+                    _mapBtn('حدد موقعي - GPS', true, getLocationHere),
                     const SizedBox(width: 8),
                     _mapBtn('الوجهة', false, () { setState(() => toText = 'مستشفى سبع البور'); }),
                     const SizedBox(width: 8),
@@ -483,7 +520,7 @@ class _OrderPageState extends State<OrderPage> {
             SizedBox(
               height: 56,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 onPressed: () async { await widget.onOrder(); Navigator.pop(context); },
                 child: const Text('اطلب سائق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
