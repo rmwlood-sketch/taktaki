@@ -18,7 +18,6 @@ class TaktakiApp extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF0F2233),
         primaryColor: const Color(0xFFFFC400),
-        fontFamily: 'Cairo',
       ),
       home: const MainHomePage(),
     );
@@ -38,6 +37,7 @@ class _MainHomePageState extends State<MainHomePage> {
   String adminPass = '';
   final String adminSecret = 'شيبان القيسي';
   String orderStatus = '';
+  String tappedBtn = '';
   LatLng center = const LatLng(33.4300, 44.3400);
 
   Future<void> openWhatsAppDriver() async {
@@ -75,7 +75,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory),
                 onPressed: () { Navigator.pop(context); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون، اهلا بيك في تكتكي'))); },
                 child: const Text('دخول كزبون - بدون كود', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
@@ -107,7 +107,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366), foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366), foregroundColor: Colors.white, splashFactory: NoSplash.splashFactory),
                 onPressed: () { Navigator.pop(context); openWhatsAppDriver(); },
                 child: const Text('سجل كابتن عبر واتساب', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
@@ -135,7 +135,7 @@ class _MainHomePageState extends State<MainHomePage> {
             SizedBox(
               width: double.infinity, height: 52,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory),
                 onPressed: () {
                   if (adminPass.trim() == adminSecret) {
                     Navigator.pop(context);
@@ -157,6 +157,22 @@ class _MainHomePageState extends State<MainHomePage> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => OrderPage(onOrder: orderTaktak)));
   }
 
+  // زر يصير ازرق بس وانت دايس، ومن ترفع ايدك يرجع للونه الاصلي
+  Widget pressableBtn({required String keyName, required Color normalColor, required Widget child, required VoidCallback onTap, double? height, EdgeInsetsGeometry? padding}) {
+    bool isPressed = tappedBtn == keyName;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => tappedBtn = keyName),
+      onTapUp: (_) { setState(() => tappedBtn = ''); onTap(); },
+      onTapCancel: () => setState(() => tappedBtn = ''),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        height: height, padding: padding ?? const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: isPressed ? const Color(0xFF2196F3) : normalColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white12)),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -167,17 +183,12 @@ class _MainHomePageState extends State<MainHomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 36, height: 36,
-                        decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
-                        child: const Icon(Icons.person, color: Colors.white),
-                      ),
+                      Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: const Icon(Icons.person, color: Colors.white)),
                       const SizedBox(width: 10),
                       const Text('مرحباً بك في تكتكي!', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
                     ],
@@ -186,21 +197,16 @@ class _MainHomePageState extends State<MainHomePage> {
                 ],
               ),
               const SizedBox(height: 18),
-              // Logo
               Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(16)),
-                        child: const Icon(Icons.directions_car, size: 42, color: Colors.black),
-                      ),
+                      Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.directions_car, size: 42, color: Colors.black)),
                       const SizedBox(width: 10),
-                      Column(
+                      const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text('تكتكي', style: TextStyle(fontSize: 34, fontWeight: FontWeight.bold, color: Color(0xFFFFC400), height: 1)),
                           Text('TUKTUKI', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFFFFC400))),
                         ],
@@ -212,7 +218,6 @@ class _MainHomePageState extends State<MainHomePage> {
                 ],
               ),
               const SizedBox(height: 16),
-              // Location Card
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: const Color(0xFF162E44), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white12)),
@@ -235,18 +240,7 @@ class _MainHomePageState extends State<MainHomePage> {
                           const SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                              decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10)),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: const [
-                                  Text('تحديد موقعي', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                                  SizedBox(width: 6),
-                                  Icon(Icons.my_location, color: Color(0xFFFFC400), size: 18),
-                                ],
-                              ),
-                            ),
+                            child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: const [Text('تحديد موقعي', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), SizedBox(width: 6), Icon(Icons.my_location, color: Color(0xFFFFC400), size: 18)])),
                           ),
                         ],
                       ),
@@ -270,14 +264,9 @@ class _MainHomePageState extends State<MainHomePage> {
                 ),
               ),
               const SizedBox(height: 14),
-              // Banner
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF1A3A52), Color(0xFF0F2233)]),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white12),
-                ),
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1A3A52), Color(0xFF0F2233)]), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white12)),
                 child: Row(
                   children: [
                     Expanded(
@@ -287,61 +276,42 @@ class _MainHomePageState extends State<MainHomePage> {
                           const Text('تكتكي', textAlign: TextAlign.right, style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFFFFC400), height: 1)),
                           const Text('TUKTUKI', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFFFFC400))),
                           const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(8)),
-                            child: const Text('طلب تكتك بضغطة زر!', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13)),
-                          ),
+                          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(8)), child: const Text('طلب تكتك بضغطة زر!', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13))),
                         ],
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Container(
-                      width: 140, height: 90,
-                      decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(14)),
-                      child: const Center(child: Icon(Icons.directions_car, size: 64, color: Colors.black)),
-                    ),
+                    Container(width: 140, height: 90, decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(14)), child: const Center(child: Icon(Icons.directions_car, size: 64, color: Colors.black))),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
               if (orderStatus.isNotEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0xFF162E44), borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFFFC400))),
-                  child: Text(orderStatus, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFC400), fontWeight: FontWeight.bold)),
-                ),
+                Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFF162E44), borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFFFC400))), child: Text(orderStatus, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFC400), fontWeight: FontWeight.bold))),
                 const SizedBox(height: 14),
               ],
-              // Two big cards
               Row(
                 children: [
                   Expanded(
-                    child: GestureDetector(
-                      onTap: showOrderPage,
-                      child: Container(
-                        height: 150,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: const Color(0xFFFFC400), borderRadius: BorderRadius.circular(16)),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.directions_car, size: 48, color: Colors.black),
-                            SizedBox(height: 8),
-                            Text('طلب تكتك', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
-                            Text('احجز مشوارك الآن', style: TextStyle(color: Colors.black87, fontSize: 12)),
-                            Text('Book Tuk-Tuk', style: TextStyle(color: Colors.black54, fontSize: 12)),
-                          ],
-                        ),
+                    child: pressableBtn(
+                      keyName: 'order', normalColor: const Color(0xFFFFC400), height: 150, onTap: showOrderPage,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.directions_car, size: 48, color: tappedBtn == 'order' ? Colors.white : Colors.black),
+                          const SizedBox(height: 8),
+                          Text('طلب تكتك', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: tappedBtn == 'order' ? Colors.white : Colors.black)),
+                          Text('احجز مشوارك الآن', style: TextStyle(color: tappedBtn == 'order' ? Colors.white70 : Colors.black87, fontSize: 12)),
+                          Text('Book Tuk-Tuk', style: TextStyle(color: tappedBtn == 'order' ? Colors.white70 : Colors.black54, fontSize: 12)),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Container(
-                      height: 150,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: const Color(0xFFFF6B35), borderRadius: BorderRadius.circular(16)),
+                    child: pressableBtn(
+                      keyName: 'food', normalColor: const Color(0xFFFF6B35), height: 150,
+                      onTap: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('طلبات الطعام - قريبا'))); },
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: const [
@@ -357,76 +327,57 @@ class _MainHomePageState extends State<MainHomePage> {
                 ],
               ),
               const SizedBox(height: 12),
-              // Register driver / customer
               Row(
                 children: [
                   Expanded(
-                    child: GestureDetector(
-                      onTap: showDriverRegister,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: const Color(0xFF162E44), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: const [
-                            Icon(Icons.support_agent, color: Colors.tealAccent, size: 32),
-                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('تسجيل كابتن', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text('انضم كسائق واربح', style: TextStyle(color: Colors.white60, fontSize: 11))])),
-                          ],
-                        ),
+                    child: pressableBtn(
+                      keyName: 'driver', normalColor: const Color(0xFF162E44), onTap: showDriverRegister,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(Icons.support_agent, color: tappedBtn == 'driver' ? Colors.white : Colors.tealAccent, size: 32),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('تسجيل كابتن', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: tappedBtn == 'driver' ? Colors.white : Colors.white)), Text('انضم كسائق واربح', style: TextStyle(color: Colors.white60, fontSize: 11))])),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: GestureDetector(
-                      onTap: showCustomerRegister,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: const Color(0xFF1B5E5A), borderRadius: BorderRadius.circular(14)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: const [
-                            Icon(Icons.person, color: Colors.cyanAccent, size: 32),
-                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('تسجيل زبون', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)), Text('إنشاء حساب راكب', style: TextStyle(color: Colors.white70, fontSize: 11))])),
-                          ],
-                        ),
+                    child: pressableBtn(
+                      keyName: 'customer', normalColor: const Color(0xFF1B5E5A), onTap: showCustomerRegister,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(Icons.person, color: tappedBtn == 'customer' ? Colors.white : Colors.cyanAccent, size: 32),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('تسجيل زبون', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white)), Text('إنشاء حساب راكب', style: TextStyle(color: Colors.white70, fontSize: 11))])),
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              // Admin
-              GestureDetector(
-                onTap: showAdminLogin,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: const Color(0xFF4A4A8A), borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Icon(Icons.dashboard, color: Colors.white, size: 32),
-                      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('لوحة الإدارة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)), Text('لوحة التحكم والإدارة', style: TextStyle(color: Colors.white70, fontSize: 12))])),
-                      const SizedBox(width: 8),
-                      Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: const Icon(Icons.settings, color: Colors.white, size: 20)),
-                    ],
-                  ),
+              pressableBtn(
+                keyName: 'admin', normalColor: const Color(0xFF4A4A8A), onTap: showAdminLogin,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(Icons.dashboard, color: Colors.white, size: 32),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('لوحة الإدارة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)), Text('لوحة التحكم والإدارة', style: TextStyle(color: Colors.white70, fontSize: 12))])),
+                    const SizedBox(width: 8),
+                    Container(width: 36, height: 36, decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: const Icon(Icons.settings, color: Colors.white, size: 20)),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
-              // Emergency
-              GestureDetector(
-                onTap: callEmergency,
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: const Color(0xFFB71C1C), borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(width: 40, height: 40, decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: const Icon(Icons.emergency, color: Colors.white, size: 24)),
-                      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('زر الطوارئ 911', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)), Text('اتصال فوري بالطوارئ | Emergency Call 911', style: TextStyle(color: Colors.white70, fontSize: 11))])),
-                    ],
-                  ),
+              pressableBtn(
+                keyName: 'emergency', normalColor: const Color(0xFFB71C1C), onTap: callEmergency,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(width: 40, height: 40, decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: const Icon(Icons.emergency, color: Colors.white, size: 24)),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('زر الطوارئ 911', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)), Text('اتصال فوري بالطوارئ | Emergency Call 911', style: TextStyle(color: Colors.white70, fontSize: 11))])),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -510,7 +461,7 @@ class _OrderPageState extends State<OrderPage> {
             SizedBox(
               height: 56,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                 onPressed: () { widget.onOrder(); Navigator.pop(context); },
                 child: const Text('اطلب سائق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
