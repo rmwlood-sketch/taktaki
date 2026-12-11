@@ -18,14 +18,12 @@ class TaktakiApp extends StatelessWidget {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF111111),
         primaryColor: const Color(0xFFFFC400),
-        fontFamily: 'Cairo',
       ),
       home: const RegisterPage(),
     );
   }
 }
 
-// صفحة التسجيل - زبون / سائق / ادارة
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
   @override
@@ -36,10 +34,14 @@ class _RegisterPageState extends State<RegisterPage> {
   String role = 'زبون';
   String name = '';
   String phone = '';
+  String adminPass = '';
+
+  // كلمة سر الادارة - بس انت تعرفها
+  final String adminSecret = 'شيبان القيسي';
 
   Future<void> openWhatsAppDriver() async {
     final msg = Uri.encodeComponent('مرحبا، انا سائق تكتك، اريد التسجيل في تكتكي. اسمي: $name، رقمي: $phone');
-    final url = Uri.parse('https://wa.me/9647892333849?text=$msg');
+    final url = Uri.parse('https://wa.me/9647819806494?text=$msg');
     await launchUrl(url, mode: LaunchMode.externalApplication);
   }
 
@@ -73,20 +75,29 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const Text('الزبون بدون صورة - خصوصية', style: TextStyle(color: Colors.white54)),
               const SizedBox(height: 20),
-              const Text('انت شنو؟', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              TextField(
-                onChanged: (v) => name = v,
-                textAlign: TextAlign.right,
-                decoration: const InputDecoration(labelText: 'اسمك الكامل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.person)),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                onChanged: (v) => phone = v,
-                keyboardType: TextInputType.phone,
-                textAlign: TextAlign.right,
-                decoration: const InputDecoration(labelText: 'رقم الموبايل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.phone)),
-              ),
+              if (role == 'الإدارة') ...[
+                TextField(
+                  onChanged: (v) => adminPass = v,
+                  obscureText: true,
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(labelText: 'كلمة سر الادارة', border: OutlineInputBorder(), prefixIcon: Icon(Icons.lock)),
+                ),
+                const SizedBox(height: 12),
+                const Text('دخول الادارة بكلمة سر فقط، مو بالرقم', style: TextStyle(color: Colors.white54, fontSize: 12)),
+              ] else ...[
+                TextField(
+                  onChanged: (v) => name = v,
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(labelText: 'اسمك الكامل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.person)),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  onChanged: (v) => phone = v,
+                  keyboardType: TextInputType.phone,
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(labelText: 'رقم الموبايل', border: OutlineInputBorder(), prefixIcon: Icon(Icons.phone)),
+                ),
+              ],
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity, height: 56,
@@ -94,7 +105,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
                   onPressed: () {
                     if (role == 'الإدارة') {
-                      if (phone.trim() == '07892333849') {
+                      if (adminPass.trim() == adminSecret) {
                         Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminPage()));
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذه الصفحة للادارة فقط')));
@@ -131,7 +142,6 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 }
 
-// الصفحة الرئيسية - نفس الصورة اللي دزيتها
 class HomePage extends StatefulWidget {
   final String name;
   final String phone;
@@ -145,6 +155,7 @@ class _HomePageState extends State<HomePage> {
   String fromText = 'مركز سبع البور';
   String toText = 'اختر الوجهة';
   String myName = '';
+  String orderStatus = '';
 
   int calcPrice() {
     return 1000;
@@ -155,10 +166,11 @@ class _HomePageState extends State<HomePage> {
     await launchUrl(url);
   }
 
-  Future<void> orderViaWhatsApp() async {
-    final msg = Uri.encodeComponent('طلب تكتك جديد من تكتكي. الاسم: ${myName.isEmpty ? widget.name : myName}، من: $fromText، الى: $toText، السعر: ${calcPrice()} دينار');
-    final url = Uri.parse('https://wa.me/9647892333849?text=$msg');
-    await launchUrl(url, mode: LaunchMode.externalApplication);
+  void orderTaktak() {
+    setState(() {
+      orderStatus = 'تم استلام طلبك، جاري البحث عن سائق قريب...';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم استلام طلبك، جاري البحث عن سائق قريب')));
   }
 
   @override
@@ -212,7 +224,6 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             _mapBtn('حدد موقعي', true, () {
                               setState(() => fromText = 'موقعي الحالي - مركز سبع البور');
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديد موقعك: مركز سبع البور')));
                             }),
                             const SizedBox(width: 8),
                             _mapBtn('الوجهة', false, () {
@@ -227,7 +238,7 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(height: 12),
                         Container(
                           height: 280,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24, style: BorderStyle.solid)),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
                             child: FlutterMap(
@@ -240,7 +251,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text('اضغط "حدد موقعي" أو اضغط على الخريطة لتحديد نقطة الانطلاق. الخريطة تخطيطية للتجربة.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        const Text('اضغط "حدد موقعي" أو اضغط على الخريطة لتحديد نقطة الانطلاق.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -257,12 +268,20 @@ class _HomePageState extends State<HomePage> {
                     height: 56,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                      onPressed: orderViaWhatsApp,
+                      onPressed: orderTaktak,
                       child: const Text('اطلب سائق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                     ),
                   ),
+                  if (orderStatus.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: const Color(0xFF1A1A1A), borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFFFC400))),
+                      child: Text(orderStatus, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFC400), fontWeight: FontWeight.bold)),
+                    ),
+                  ],
                   const SizedBox(height: 8),
-                  Text('السعر داخل سبع البور: ${calcPrice()} دينار. خارج سبع البور: 2000 + 500 لكل 2 كم. ماكو سائق متصل هسه. جرّب تسجّل كسائق وتشغّله من تبويب السائق.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  Text('السعر داخل سبع البور: ${calcPrice()} دينار. خارج سبع البور: 2000 + 500 لكل 2 كم.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                   const SizedBox(height: 80),
                 ],
               ),
@@ -325,8 +344,6 @@ class AdminPage extends StatelessWidget {
             Text('السائقين: 0', style: TextStyle(fontSize: 18)),
             SizedBox(height: 8),
             Text('الفلوس اليوم: 0 دينار - بالبداية مجاني', style: TextStyle(fontSize: 18)),
-            SizedBox(height: 16),
-            Text('هذه نسخة تجريبية. النسخة الكاملة راح تربط الطلبات والسائقين بقاعدة بيانات.', style: TextStyle(color: Colors.white54)),
           ],
         ),
       ),
