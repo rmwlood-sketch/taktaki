@@ -23,5 +23,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - Meta_AI_AQP5p7eLtF1fZySJJft25_TglSF-kMmbau.png
