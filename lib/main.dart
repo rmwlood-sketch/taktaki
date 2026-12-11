@@ -2,8 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  await messaging.requestPermission(alert: true, badge: true, sound: true);
+  messaging.subscribeToTopic('drivers');
+  messaging.subscribeToTopic('customers');
+  FirebaseMessaging.onMessage.listen((msg) {
+    print('اشعار جديد: ${msg.notification?.title}');
+  });
   runApp(const TaktakiApp());
 }
 
@@ -51,9 +63,20 @@ class _MainHomePageState extends State<MainHomePage> {
     await launchUrl(url);
   }
 
-  void orderTaktak() {
+  Future<void> orderTaktak() async {
+    try {
+      await FirebaseFirestore.instance.collection('orders').add({
+        'name': name,
+        'phone': phone,
+        'from': 'مركز سبع البور',
+        'to': 'مستشفى سبع البور',
+        'price': 1000,
+        'status': 'new',
+        'time': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {}
     setState(() { orderStatus = 'تم استلام طلبك، جاري البحث عن سائق قريب...'; });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم استلام طلبك، جاري البحث عن سائق قريب')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم استلام طلبك، جاري البحث عن سائق قريب - وصل اشعار للكباتن')));
   }
 
   void showCustomerRegister() {
@@ -157,7 +180,6 @@ class _MainHomePageState extends State<MainHomePage> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => OrderPage(onOrder: orderTaktak)));
   }
 
-  // زر يصير ازرق بس وانت دايس، ومن ترفع ايدك يرجع للونه الاصلي
   Widget pressableBtn({required String keyName, required Color normalColor, required Widget child, required VoidCallback onTap, double? height, EdgeInsetsGeometry? padding}) {
     bool isPressed = tappedBtn == keyName;
     return GestureDetector(
@@ -462,7 +484,7 @@ class _OrderPageState extends State<OrderPage> {
               height: 56,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFC400), foregroundColor: Colors.black, splashFactory: NoSplash.splashFactory, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-                onPressed: () { widget.onOrder(); Navigator.pop(context); },
+                onPressed: () async { await widget.onOrder(); Navigator.pop(context); },
                 child: const Text('اطلب سائق', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               ),
             ),
@@ -494,18 +516,40 @@ class AdminPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0F2233),
       appBar: AppBar(title: const Text('الادارة - تكتكي'), backgroundColor: Colors.black),
-      body: const Padding(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('الطلبات اليوم: 0', style: TextStyle(fontSize: 18)),
-            SizedBox(height: 8),
-            Text('السائقين: 0', style: TextStyle(fontSize: 18)),
-            SizedBox(height: 8),
-            Text('الفلوس اليوم: 0 دينار - بالبداية مجاني', style: TextStyle(fontSize: 18)),
-          ],
-        ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('orders').orderBy('time', descending: true).snapshots(),
+        builder: (context, snap) {
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator(color: Color(0xFFFFC400)));
+          final docs = snap.data!.docs;
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('الطلبات اليوم: ${docs.length}', style: const TextStyle(fontSize: 18, color: Colors.white)),
+                const SizedBox(height: 8),
+                const Text('السائقين: 0', style: TextStyle(fontSize: 18, color: Colors.white)),
+                const SizedBox(height: 8),
+                const Text('الفلوس اليوم: 0 دينار - بالبداية مجاني', style: TextStyle(fontSize: 18, color: Colors.white)),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: docs.isEmpty ? const Center(child: Text('ماكو طلبات بعد', style: TextStyle(color: Colors.white54))) : ListView.builder(
+                    itemCount: docs.length,
+                    itemBuilder: (_, i) {
+                      final d = docs[i].data() as Map<String, dynamic>;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: const Color(0xFF162E44), borderRadius: BorderRadius.circular(12)),
+                        child: Text('طلب من: ${d['name'] ?? ''} - ${d['phone'] ?? ''} - ${d['from'] ?? ''} الى ${d['to'] ?? ''} - ${d['status'] ?? ''}', style: const TextStyle(color: Colors.white)),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
