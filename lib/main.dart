@@ -29,6 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
   String customerNumber = '07819806494';
   String captainName = 'كابتن أبو يزن';
   int price = 1000;
+  // محفظة الكابتن - بناء 33
+  int walletBalance = 10000;
+  int commission = 250;
+  int tripsToday = 0;
 
   @override
   void initState() { super.initState(); _getLocation(); }
@@ -68,58 +72,57 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(backgroundColor: Colors.yellow, title: const Text('TAKTY - تكتكي في سبع البور', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)), centerTitle: true),
       body: SingleChildScrollView(
         child: Column(children: [
-          SizedBox(height: 260, child: FlutterMap(options: MapOptions(initialCenter: myLocation, initialZoom: 14.0), children: [
+          SizedBox(height: 240, child: FlutterMap(options: MapOptions(initialCenter: myLocation, initialZoom: 14.0), children: [
             TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
             MarkerLayer(markers: [Marker(point: myLocation, width: 60, height: 60, child: const Icon(Icons.local_taxi, color: Colors.black, size: 45))]),
           ])),
           Padding(padding: const EdgeInsets.all(12), child: Column(children: [
+            // محفظة الكابتن
+            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(12)), child: Row(children: [
+              const Icon(Icons.account_balance_wallet, color: Colors.yellow, size: 32),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('محفظة الكابتن: $walletBalance د.ع', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                Text('رحلات اليوم: $tripsToday - عمولة الرحلة: $commission د.ع', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              ])),
+              ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow), onPressed: () { setState(() { walletBalance += 5000; }); }, child: const Text('اشحن 5000', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
+            ])),
+            const SizedBox(height: 10),
             Text(statusText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
             Text('السعر: $price د.ع داخل سبع البور', style: const TextStyle(fontSize: 15)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             if (hasNewOrder && !orderAccepted)
               Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.yellow.shade100, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orange)), child: Column(children: [
-                const Text('طلب جديد - شارع السوداني - سبع البور', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('طلب جديد - شارع السوداني', style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { setState(() { orderAccepted = true; statusText = 'تم قبول الطلب'; }); }, child: const Text('قبول الطلب', style: TextStyle(color: Colors.white, fontSize: 18)))),
+                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () {
+                  if (walletBalance < commission) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('رصيدك غير كافي - اشحن المحفظة اول'))); return; }
+                  setState(() { orderAccepted = true; statusText = 'تم قبول الطلب - انخصمت العمولة'; walletBalance -= commission; });
+                }, child: const Text('قبول الطلب - تنخصم العمولة', style: TextStyle(color: Colors.white, fontSize: 16)))),
               ])),
             if (orderAccepted && !tripFinished)
               Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.green)), child: Column(children: [
-                Row(children: [
-                  const CircleAvatar(radius: 32, backgroundColor: Colors.yellow, child: Icon(Icons.person, size: 40, color: Colors.black)),
-                  const SizedBox(width: 12),
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(captainName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)), const Text('واصل خلال 5 دقائق', style: TextStyle(color: Colors.green))]),
-                ]),
+                Row(children: [const CircleAvatar(radius: 32, backgroundColor: Colors.yellow, child: Icon(Icons.person, size: 40, color: Colors.black)), const SizedBox(width: 12), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(captainName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)), const Text('واصل خلال 5 دقائق', style: TextStyle(color: Colors.green))])]),
                 const SizedBox(height: 12),
                 Container(width: double.infinity, padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Text('رقم الزبون للكابتن: $customerNumber', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
                 const SizedBox(height: 12),
                 SizedBox(width: double.infinity, child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: _openInAppCall, icon: const Icon(Icons.call, color: Colors.white), label: const Text('اتصال داخل التطبيق', style: TextStyle(color: Colors.white)))),
                 const SizedBox(height: 8),
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.black), onPressed: () { setState(() { tripFinished = true; statusText = 'انتهت الرحلة - قيم الكابتن'; }); }, child: const Text('انهاء الرحلة', style: TextStyle(color: Colors.white)))),
+                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.black), onPressed: () { setState(() { tripFinished = true; tripsToday += 1; statusText = 'انتهت الرحلة - قيم الكابتن'; }); }, child: const Text('انهاء الرحلة', style: TextStyle(color: Colors.white)))),
               ])),
             if (tripFinished)
               Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.yellow.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orange)), child: Column(children: [
                 Text('السعر النهائي: $price د.ع', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                const Text('خارج سبع البور: 2000 + 500 لكل 2 كم', style: TextStyle(fontSize: 13)),
-                const SizedBox(height: 12),
-                const Text('قيم الكابتن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
+                const Text('قيم الكابتن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => IconButton(onPressed: () { setState(() { rating = i + 1; }); }, icon: Icon(rating > i ? Icons.star : Icons.star_border, color: Colors.orange, size: 38)))),
-                Text(rating == 0 ? 'دوس على النجوم' : 'قيمت $rating من 5', style: const TextStyle(fontSize: 16)),
                 const SizedBox(height: 10),
                 SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { setState(() { hasNewOrder = false; orderAccepted = false; tripFinished = false; rating = 0; statusText = 'شكرا - تم ارسال التقييم'; }); }, child: const Text('ارسال التقييم', style: TextStyle(color: Colors.white)))),
               ])),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, padding: const EdgeInsets.all(14)), onPressed: () { setState(() { hasNewOrder = true; orderAccepted = false; tripFinished = false; statusText = 'وصل طلب جديد!'; }); }, child: const Text('اطلب تكتك', style: TextStyle(color: Colors.black, fontSize: 20, fontWeight: FontWeight.bold)))),
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل كابتن'))),
-              const SizedBox(width: 8),
-              Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل زبون'))),
-              const SizedBox(width: 8),
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: const Text('طوارئ 911', style: TextStyle(color: Colors.white)))),
-            ]),
+            Row(children: [Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل كابتن'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل زبون'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: const Text('طوارئ 911', style: TextStyle(color: Colors.white))))]),
           ])),
         ]),
       ),
