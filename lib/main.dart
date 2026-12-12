@@ -3,13 +3,18 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 
-void main() { runApp(const TaktakiApp()); }
+void main() => runApp(const TaktakiApp());
 
 class TaktakiApp extends StatelessWidget {
   const TaktakiApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(debugShowCheckedModeBanner: false, title: 'Taktaki', theme: ThemeData(primarySwatch: Colors.yellow, scaffoldBackgroundColor: Colors.white), home: const HomeScreen());
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Taktaki',
+      theme: ThemeData(primarySwatch: Colors.yellow, scaffoldBackgroundColor: Colors.white),
+      home: const HomeScreen(),
+    );
   }
 }
 
@@ -20,122 +25,70 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  LatLng myLocation = const LatLng(33.3970, 44.2840);
-  String statusText = 'تكتي في سبع البور';
-  bool hasNewOrder = false;
-  bool orderAccepted = false;
-  bool tripFinished = false;
-  bool showAdmin = false;
-  int rating = 0;
-  String customerNumber = '07819806494';
-  String captainName = 'كابتن أبو يزن';
-  int price = 1000;
-  int walletBalance = 10000;
-  int commission = 250;
-  int tripsToday = 0;
-  int totalCaptains = 4;
-  int totalCustomers = 12;
+  int wallet = 25000;
+  int rating = 5;
+  String status = 'جاهز للطلب';
+  LatLng myPos = const LatLng(33.3152, 44.3661);
 
-  @override
-  void initState() { super.initState(); _getLocation(); }
+  final List<Map<String, dynamic>> marketCats = [
+    {'name': 'لحوم', 'items': ['لحم غنم كيلو 18000', 'لحم عجل كيلو 16000', 'دجاج كامل 8000', 'صدر دجاج 9000', 'سمك كطان 10000', 'كباب 14000']},
+    {'name': 'خضروات', 'items': ['طماطة كيلو 1000', 'خيار كيلو 750', 'بصل كيلو 1000', 'بطاطا كيلو 1250', 'باذنجان كيلو 1000', 'جزر كيلو 1500']},
+    {'name': 'مواد غذائية', 'items': ['رز عنبر كيلو 3000', 'زيت لتر 3500', 'سكر كيلو 1500', 'شاي علبة 5000', 'معجون طماطة 2000', 'بيض طبقة 8000']},
+    {'name': 'ادوية', 'items': ['باراسيتول 2000', 'فيتامين سي 5000', 'حليب اطفال 15000', 'حفاضات 12000', 'شراب سعال 4000']},
+    {'name': 'غاز وبنزين ونفط', 'items': ['قنينة غاز 8000', 'بنزين 20 لتر 20000', 'نفط ابيض 20 لتر 15000', 'نفط اسود برميل 80000', 'دهن محرك 15000']},
+    {'name': 'مأكولات جاهزة', 'items': ['دولمة صحن 8000', 'برياني صحن 7000', 'كباب عروك 5000', 'بيتزا 12000', 'بركر 6000', 'كبة 4000']},
+  ];
 
-  Future<void> _getLocation() async {
-    try {
-      LocationPermission perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
-      Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      setState(() { myLocation = LatLng(pos.latitude, pos.longitude); });
-    } catch (e) {}
-  }
-
-  void _openInAppCall() {
-    showDialog(context: context, barrierDismissible: false, builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        const CircleAvatar(radius: 45, backgroundColor: Colors.yellow, child: Icon(Icons.person, size: 60, color: Colors.black)),
-        const SizedBox(height: 12),
-        Text(captainName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-        const Text('اتصال داخل تكتكي...', style: TextStyle(color: Colors.green)),
-        const SizedBox(height: 16),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          CircleAvatar(backgroundColor: Colors.grey.shade200, child: const Icon(Icons.mic)),
-          const SizedBox(width: 16),
-          CircleAvatar(backgroundColor: Colors.grey.shade200, child: const Icon(Icons.volume_up)),
-          const SizedBox(width: 16),
-          GestureDetector(onTap: () => Navigator.pop(ctx), child: const CircleAvatar(radius: 28, backgroundColor: Colors.red, child: Icon(Icons.call_end, color: Colors.white, size: 30))),
-        ]),
-      ]),
-    ));
+  void openMarket(String catName, List items) {
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) {
+      return Container(padding: const EdgeInsets.all(16), height: 500, child: Column(children: [
+        Text(catName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        Expanded(child: ListView(children: items.map<Widget>((e) => Card(child: ListTile(title: Text(e), trailing: ElevatedButton(onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تمت اضافة $e - التوصيل 1500')));
+        }, child: const Text('إضافة +'))))).toList())),
+        const Text('التوصيل: 1500 دينار داخل سبع البور', style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, minimumSize: const Size(double.infinity, 50)), onPressed: () {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال الطلب - الكابتن جايك')));
+        }, child: const Text('اطلب الآن', style: TextStyle(fontSize: 20, color: Colors.black))),
+      ]));
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.yellow, title: const Text('TAKTY - تكتي في سبع البور', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)), centerTitle: true, actions: [IconButton(onPressed: () { setState(() { showAdmin = !showAdmin; }); }, icon: const Icon(Icons.admin_panel_settings, color: Colors.black))]),
-      body: SingleChildScrollView(
-        child: Column(children: [
-          // بانر نهائي
-          Container(width: double.infinity, padding: const EdgeInsets.all(14), color: Colors.black, child: const Column(children: [Text('TAKTY', style: TextStyle(color: Colors.yellow, fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 3)), Text('تكتي في سبع البور - اطلب تكتكك هسه', style: TextStyle(color: Colors.white, fontSize: 14))])),
-          SizedBox(height: 240, child: FlutterMap(options: MapOptions(initialCenter: myLocation, initialZoom: 14.0), children: [
-            TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
-            MarkerLayer(markers: [Marker(point: myLocation, width: 60, height: 60, child: const Icon(Icons.local_taxi, color: Colors.black, size: 45))]),
-          ])),
-          Padding(padding: const EdgeInsets.all(12), child: Column(children: [
-            if (showAdmin)
-              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.blue)), child: Column(children: [
-                const Text('لوحة الادارة - تكتكي', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Row(children: [Expanded(child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Column(children: [Text('$totalCaptains', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text('كابتن')]))), const SizedBox(width: 8), Expanded(child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Column(children: [Text('$totalCustomers', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text('زبون')]))), const SizedBox(width: 8), Expanded(child: Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Column(children: [Text('$tripsToday', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const Text('رحلة اليوم')])))]),
-                const SizedBox(height: 8),
-                Text('اجمالي العمولات: ${tripsToday * commission} د.ع', style: const TextStyle(fontWeight: FontWeight.bold)),
-              ])),
-            const SizedBox(height: 10),
-            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(12)), child: Row(children: [
-              const Icon(Icons.account_balance_wallet, color: Colors.yellow, size: 32),
-              const SizedBox(width: 10),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('محفظة الكابتن: $walletBalance د.ع', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)), Text('رحلات اليوم: $tripsToday - عمولة: $commission د.ع', style: const TextStyle(color: Colors.white70, fontSize: 12))])),
-              ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow), onPressed: () { setState(() { walletBalance += 5000; }); }, child: const Text('اشحن 5000', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
-            ])),
-            const SizedBox(height: 10),
-            Text(statusText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text('السعر: $price د.ع داخل سبع البور', style: const TextStyle(fontSize: 15)),
-            const SizedBox(height: 10),
-            if (hasNewOrder && !orderAccepted)
-              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.yellow.shade100, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orange)), child: Column(children: [
-                const Text('طلب جديد - شارع السوداني', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () {
-                  if (walletBalance < commission) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('رصيدك غير كافي - اشحن المحفظة اول'))); return; }
-                  setState(() { orderAccepted = true; statusText = 'تم قبول الطلب'; walletBalance -= commission; });
-                }, child: const Text('قبول الطلب', style: TextStyle(color: Colors.white, fontSize: 16)))),
-              ])),
-            if (orderAccepted && !tripFinished)
-              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.green)), child: Column(children: [
-                Row(children: [const CircleAvatar(radius: 32, backgroundColor: Colors.yellow, child: Icon(Icons.person, size: 40, color: Colors.black)), const SizedBox(width: 12), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(captainName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)), const Text('واصل خلال 5 دقائق', style: TextStyle(color: Colors.green))])]),
-                const SizedBox(height: 12),
-                Container(width: double.infinity, padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Text('رقم الزبون للكابتن: $customerNumber', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
-                const SizedBox(height: 12),
-                SizedBox(width: double.infinity, child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: _openInAppCall, icon: const Icon(Icons.call, color: Colors.white), label: const Text('اتصال داخل التطبيق', style: TextStyle(color: Colors.white)))),
-                const SizedBox(height: 8),
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.black), onPressed: () { setState(() { tripFinished = true; tripsToday += 1; statusText = 'انتهت الرحلة - قيم الكابتن'; }); }, child: const Text('انهاء الرحلة', style: TextStyle(color: Colors.white)))),
-              ])),
-            if (tripFinished)
-              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.yellow.shade50, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orange)), child: Column(children: [
-                Text('السعر النهائي: $price د.ع', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                const Text('قيم الكابتن', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => IconButton(onPressed: () { setState(() { rating = i + 1; }); }, icon: Icon(rating > i ? Icons.star : Icons.star_border, color: Colors.orange, size: 38)))),
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { setState(() { hasNewOrder = false; orderAccepted = false; tripFinished = false; rating = 0; statusText = 'شكرا - تم ارسال التقييم'; }); }, child: const Text('ارسال التقييم', style: TextStyle(color: Colors.white)))),
-              ])),
-            const SizedBox(height: 12),
-            SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, padding: const EdgeInsets.all(14)), onPressed: () { setState(() { hasNewOrder = true; orderAccepted = false; tripFinished = false; statusText = 'وصل طلب جديد!'; }); }, child: const Text('اطلب تكتك', style: TextStyle(color: Colors.black, fontSize: 20, fontWeight: FontWeight.bold)))),
-            const SizedBox(height: 8),
-            Row(children: [Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل كابتن'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('تسجيل زبون'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: const Text('طوارئ 911', style: TextStyle(color: Colors.white))))]),
-            const SizedBox(height: 10),
-            const Text('جميع الحقوق محفوظة لشركة الأسوار الذهبية - تكتكي', style: TextStyle(fontSize: 11, color: Colors.grey)),
-          ])),
-        ]),
-      ),
+      appBar: AppBar(backgroundColor: Colors.blue, title: const Text('TAKTY - تكتكي في سبع البور'), actions: [
+        IconButton(icon: const Icon(Icons.emergency, color: Colors.red), onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم الاتصال بالطوارئ 911')));
+        }),
+      ]),
+      body: SingleChildScrollView(padding: const EdgeInsets.all(12), child: Column(children: [
+        Container(height: 180, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey)), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: FlutterMap(options: MapOptions(initialCenter: myPos, initialZoom: 13), children: [TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'), MarkerLayer(markers: [Marker(point: myPos, child: const Icon(Icons.location_on, color: Colors.red, size: 40))])]))),
+        const SizedBox(height: 10),
+        Text(status, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, minimumSize: const Size(double.infinity, 60)), onPressed: () { setState(() => status = 'تم ارسال طلب تكتك - الكابتن جايك'); }, child: const Text('اطلب تكتك - 1000 دينار', style: TextStyle(fontSize: 20, color: Colors.black, fontWeight: FontWeight.bold))),
+        const SizedBox(height: 10),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, minimumSize: const Size(double.infinity, 60)), onPressed: () {}, child: const Text('سوق سبع البور - توصيل 1500', style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold))),
+        const SizedBox(height: 12),
+        const Text('اقسام السوق', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        ...marketCats.map((cat) => Card(child: ListTile(title: Text(cat['name'], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), subtitle: const Text('اضغط لعرض كل الانواع والاسعار - التوصيل 1500'), trailing: const Icon(Icons.arrow_forward_ios), onTap: () => openMarket(cat['name'], cat['items'])))).toList(),
+        const SizedBox(height: 12),
+        Card(child: ListTile(title: const Text('محفظة الكابتن'), subtitle: Text('الرصيد: $wallet دينار - العمولة 250 تخصم تلقائيا'), trailing: const Icon(Icons.wallet))),
+        Card(child: ListTile(title: const Text('تقييم الكابتن'), subtitle: Text('التقييم: $rating نجوم'), trailing: Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (i) => IconButton(icon: Icon(Icons.star, color: i < rating ? Colors.amber : Colors.grey), onPressed: () => setState(() => rating = i + 1)))))),
+        Card(child: ListTile(title: const Text('اتصال داخل التطبيق'), subtitle: const Text('رقم الزبون يظهر للكابتن - صورة الكابتن تظهر للزبون - بدون واتساب'), trailing: const Icon(Icons.call, color: Colors.green), onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('جاري الاتصال داخل التطبيق...'))))),
+        const SizedBox(height: 10),
+        ElevatedButton(onPressed: () {}, child: const Text('تسجيل كابتن')),
+        ElevatedButton(onPressed: () {}, child: const Text('تسجيل زبون')),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: const Text('طوارئ 911', style: TextStyle(color: Colors.white))),
+        ElevatedButton(onPressed: () {}, child: const Text('لوحة الادمن - TAKTY')),
+        const SizedBox(height: 20),
+        const Text('جميع الحقوق محفوظه لشركه الأسوار الذهبيه', style: TextStyle(fontSize: 12, color: Colors.grey)),
+      ])),
     );
   }
 }
