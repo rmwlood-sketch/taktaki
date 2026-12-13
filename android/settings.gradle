@@ -1,15 +1,19 @@
-def flutterSdkPath = {
-    def properties = new Properties()
-    file("local.properties").withInputStream { properties.load(it) }
-    def path = properties.getProperty("flutter.sdk")
-    if (path == null) {
-        throw new GradleException("Flutter SDK not set in local.properties")
-    }
-    return path
-}()
 
 pluginManagement {
+    def flutterSdkPath = {
+        def properties = new Properties()
+        file("local.properties").withInputStream {
+            properties.load(it)
+        }
+        def path = properties.getProperty("flutter.sdk")
+        if (path == null) {
+            throw new GradleException("Flutter SDK not set in local.properties")
+        }
+        return path
+    }()
+
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
     repositories {
         google()
         mavenCentral()
