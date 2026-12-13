@@ -1,5 +1,5 @@
 name: taktaki
-description: "تكسي تكتك في سبع البور - تكتكي"
+description: "تكتكي - تكتك في سبع البور"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -15,10 +15,10 @@ dependencies:
   shared_preferences: ^2.2.2
   image_picker: ^0.8.8
   url_launcher: ^6.2.5
+  geolocator: ^12.0.0
   firebase_core: ^2.32.0
-  cloud_firestore: ^4.17.0
-  firebase_messaging: ^14.9.0
-  geolocator: ^10.1.0
+  cloud_firestore: ^4.15.0
+  firebase_messaging: ^14.7.0
 
 dev_dependencies:
   flutter_test:
