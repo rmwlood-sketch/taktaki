@@ -44,10 +44,12 @@ class _HomePageState extends State<HomePage> {
   int _index = 0;
   final ImagePicker _picker = ImagePicker();
   bool _adminOn = true;
+  bool idUploaded = false;
+  bool tuktukUploaded = false;
+  bool personalUploaded = false;
 
   List<Item> cart = [];
   int get cartTotal => cart.fold(0, (s, e) => s + (e.price * e.qty));
-  // مسواك 2000 + توصيل 1500
   int get maswakFee => 2000;
   int get deliveryFee => 1500;
   int get grandTotal => cartTotal + maswakFee + deliveryFee;
@@ -64,7 +66,11 @@ class _HomePageState extends State<HomePage> {
   int get krohCount => allOrders.where((e) => e.type.contains('كروه')).length;
   int get maswakCount => allOrders.where((e) => e.type.contains('مسواك')).length;
 
-  // كل مادة يمها صورتها - ايموجي كصورة
+  List<Map<String, String>> pendingCaptains = [
+    {'name': 'كابتن جديد - احمد', 'phone': '078xxxx', 'status': 'بانتظار الموافقة'},
+    {'name': 'كابتن جديد - علي', 'phone': '078xxxx', 'status': 'بانتظار الموافقة'},
+  ];
+
   List<Item> meats = [
     Item('لحم غنم كيلو', 18000, '🥩'),
     Item('لحم عجل كيلو', 16000, '🥩'),
@@ -108,20 +114,31 @@ class _HomePageState extends State<HomePage> {
     Item('شاورما دجاج', 1500, '🌯'),
   ];
 
+  Widget greenField(String label) {
+    return TextField(
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Colors.grey, width: 1), borderRadius: BorderRadius.circular(10)),
+        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Colors.green, width: 3), borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   Future<void> pickImage(String title) async {
     showModalBottomSheet(
       context: context,
       builder: (c) => Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.camera_alt), title: const Text('افتح الكاميرا'), onTap: () async { Navigator.pop(c); await _picker.pickImage(source: ImageSource.camera); if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم اختيار $title من الكاميرا'))); }),
-        ListTile(leading: const Icon(Icons.photo_library), title: const Text('افتح الاستوديو'), onTap: () async { Navigator.pop(c); await _picker.pickImage(source: ImageSource.gallery); if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم اختيار $title من الاستوديو'))); }),
+        ListTile(leading: const Icon(Icons.camera_alt), title: const Text('افتح الكاميرا'), onTap: () async { Navigator.pop(c); await _picker.pickImage(source: ImageSource.camera); setState(() { if (title == 'الهوية') idUploaded = true; if (title == 'التكتك') tuktukUploaded = true; if (title == 'الشخصية') personalUploaded = true; }); if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم رفع $title - تم ارسالها للادارة'))); }),
+        ListTile(leading: const Icon(Icons.photo_library), title: const Text('افتح الاستوديو'), onTap: () async { Navigator.pop(c); await _picker.pickImage(source: ImageSource.gallery); setState(() { if (title == 'الهوية') idUploaded = true; if (title == 'التكتك') tuktukUploaded = true; if (title == 'الشخصية') personalUploaded = true; }); if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم رفع $title - تم ارسالها للادارة'))); }),
       ]),
     );
   }
 
   Future<void> call911() async {
     final uri = Uri.parse('tel:911');
-    if (await canLaunchUrl(uri)) { await launchUrl(uri); }
-    else { if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اتصال طوارئ 911'))); }
+    if (await canLaunchUrl(uri)) { await launchUrl(uri); } else { if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اتصال طوارئ 911'))); }
   }
 
   Future<void> openWhatsApp() async {
@@ -156,7 +173,6 @@ class _HomePageState extends State<HomePage> {
     )));
   }
 
-  // طلب كروه او مسواك - ازرار منفصلة كل واحد وحده
   void sendOrderToCaptain(bool isKroh) {
     showDialog(context: context, builder: (c) => AlertDialog(
       title: Text(isKroh ? '🚕 طلب كروه جديد' : '🛒 طلب مسواك جديد'),
@@ -176,7 +192,6 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-  // صفحة الخريطة - تطلع بس من يدوس اطلب تكتك
   void openMapPage() {
     Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(
       appBar: AppBar(title: const Text('📍 موقعك وموقع الكابتن - سبع البور')),
@@ -224,7 +239,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // الواجهة الجديدة نفس الصورة
   Widget _buildNewHome() {
     return ListView(padding: const EdgeInsets.all(14), children: [
       Row(children: [
@@ -236,7 +250,7 @@ class _HomePageState extends State<HomePage> {
         const Icon(Icons.account_circle, color: Colors.white, size: 32),
       ]),
       const SizedBox(height: 14),
-      Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.orange[200], borderRadius: BorderRadius.circular(16), image: const DecorationImage(image: NetworkImage('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=800'), fit: BoxFit.cover, opacity: 0.35)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.orange[200], borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('كل احتياجاتك من سوق سبع البور الكبير بلمسة واحدة!', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         ElevatedButton(onPressed: () => setState(() => _index = 1), style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow), child: const Text('اطلب الآن >', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold))),
@@ -307,14 +321,14 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCaptain() {
     return ListView(padding: const EdgeInsets.all(16), children: [
       const Text('سجل ككابتن - ارسل مستمسكاتك للمراجعة', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), const SizedBox(height: 12),
-      const TextField(decoration: InputDecoration(labelText: 'الاسم الكامل', filled: true, fillColor: Colors.white, border: OutlineInputBorder())), const SizedBox(height: 10),
-      const TextField(decoration: InputDecoration(labelText: 'رقم الهاتف - مثال: 078xxxx', filled: true, fillColor: Colors.white, border: OutlineInputBorder()), keyboardType: TextInputType.phone), const SizedBox(height: 10),
-      const TextField(decoration: InputDecoration(labelText: 'رقم التكتك / اللوحة', filled: true, fillColor: Colors.white, border: OutlineInputBorder())), const SizedBox(height: 10),
-      ListTile(title: const Text('صورة البطاقة الموحدة / الهوية', style: TextStyle(color: Colors.white)), trailing: IconButton(icon: const Icon(Icons.upload, color: Colors.white), onPressed: () => pickImage('الهوية'))),
-      ListTile(title: const Text('صورة التكتك', style: TextStyle(color: Colors.white)), trailing: IconButton(icon: const Icon(Icons.upload, color: Colors.white), onPressed: () => pickImage('التكتك'))),
-      ListTile(title: const Text('صورة الشخصية للكابتن', style: TextStyle(color: Colors.white)), trailing: IconButton(icon: const Icon(Icons.upload, color: Colors.white), onPressed: () => pickImage('الشخصية'))),
+      greenField('الاسم الكامل'), const SizedBox(height: 10),
+      greenField('رقم الهاتف - مثال: 078xxxx'), const SizedBox(height: 10),
+      greenField('رقم التكتك / اللوحة'), const SizedBox(height: 10),
+      ListTile(title: Text('صورة البطاقة الموحدة / الهوية ${idUploaded ? '✅ تم الرفع' : ''}', style: const TextStyle(color: Colors.white)), trailing: IconButton(icon: Icon(Icons.upload, color: idUploaded ? Colors.green : Colors.white), onPressed: () => pickImage('الهوية'))),
+      ListTile(title: Text('صورة التكتك ${tuktukUploaded ? '✅ تم الرفع' : ''}', style: const TextStyle(color: Colors.white)), trailing: IconButton(icon: Icon(Icons.upload, color: tuktukUploaded ? Colors.green : Colors.white), onPressed: () => pickImage('التكتك'))),
+      ListTile(title: Text('صورة الشخصية للكابتن ${personalUploaded ? '✅ تم الرفع' : ''}', style: const TextStyle(color: Colors.white)), trailing: IconButton(icon: Icon(Icons.upload, color: personalUploaded ? Colors.green : Colors.white), onPressed: () => pickImage('الشخصية'))),
       const SizedBox(height: 12),
-      ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, padding: const EdgeInsets.all(16)), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال طلبك - راح يجي اشعار للادارة: كابتن جديد رفع مستمسكاته'))); }, child: const Text('✅ ارسل طلب التسجيل', style: TextStyle(color: Colors.black, fontSize: 18))),
+      ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, padding: const EdgeInsets.all(16)), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال طلبك - راح يجي اشعار للادارة: كابتن جديد رفع مستمسكاته - الادارة تشوف صورك وتوافق او ترفض'))); }, child: const Text('✅ ارسل طلب التسجيل', style: TextStyle(color: Colors.black, fontSize: 18))),
       const SizedBox(height: 12),
       ElevatedButton(onPressed: () => _showWallet(), style: ElevatedButton.styleFrom(backgroundColor: Colors.green), child: const Text('🟡 شحن المحفظة', style: TextStyle(color: Colors.white))),
     ]);
@@ -323,35 +337,52 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCustomer() {
     return ListView(padding: const EdgeInsets.all(16), children: [
       const Text('سجل كزبون', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), const SizedBox(height: 12),
-      const TextField(decoration: InputDecoration(labelText: 'الاسم الكامل', filled: true, fillColor: Colors.white, border: OutlineInputBorder())), const SizedBox(height: 10),
-      const TextField(decoration: InputDecoration(labelText: 'رقم الهاتف', filled: true, fillColor: Colors.white, border: OutlineInputBorder()), keyboardType: TextInputType.phone), const SizedBox(height: 10),
-      const TextField(decoration: InputDecoration(labelText: 'المنطقة - سبع البور', filled: true, fillColor: Colors.white, border: OutlineInputBorder())), const SizedBox(height: 16),
+      greenField('الاسم الكامل'), const SizedBox(height: 10),
+      greenField('رقم الهاتف'), const SizedBox(height: 10),
+      greenField('المنطقة - سبع البور'), const SizedBox(height: 16),
       ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.yellow, padding: const EdgeInsets.all(16)), onPressed: () { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك - راح يجي اشعار للادارة: زبون جديد سجل'))); }, child: const Text('✅ سجلني', style: TextStyle(color: Colors.black, fontSize: 18))),
     ]);
   }
 
-  // شحن المحفظة - بالفصحى - كليشة مرتبة
   void _showWallet() {
-    showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) => Padding(padding: const EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('شحن المحفظة', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
-      const Text('قسم الحسابات', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      const Text('يرجى اختيار طريقة الشحن:', style: TextStyle(fontSize: 18)),
-      const SizedBox(height: 8),
-      // صورة كدام الكتابة - مو كلمة صورة
-      ListTile(leading: Container(width: 48, height: 32, decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(6)), child: const Center(child: Text('NEO', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))), title: const Text('الشحن عن طريق بطاقة نيو'), onTap: () { Navigator.pop(c); _showChargeForm('بطاقة نيو'); }),
-      ListTile(leading: Container(width: 48, height: 32, decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(6)), child: const Center(child: Text('MC', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))), title: const Text('الشحن عن طريق بطاقة ماستر كارد'), onTap: () { Navigator.pop(c); _showChargeForm('بطاقة ماستر كارد'); }),
-      const SizedBox(height: 12),
-      const Text('الاشتراكات:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      const Text('الاشتراك الأسبوعي: 5000 دينار'),
-      const Text('الاشتراك الشهري: 20000 دينار'),
-      const SizedBox(height: 12),
-      const Text('للتواصل مع موظف الحسابات:', style: TextStyle(fontWeight: FontWeight.bold)),
-      const Text('الرقم: 07819809464'),
-      const Text('واتساب فقط'),
-      ElevatedButton(onPressed: openWhatsApp, child: const Text('💬 مراسلة عبر واتساب')),
-    ]))));
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (c) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('شحن المحفظة', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('قسم الحسابات', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            const Text('يرجى اختيار طريقة الشحن:', style: TextStyle(fontSize: 18)),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: Container(width: 48, height: 32, decoration: BoxDecoration(color: Colors.purple, borderRadius: BorderRadius.circular(6)), child: const Center(child: Text('NEO', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+              title: const Text('الشحن عن طريق بطاقة نيو'),
+              onTap: () { Navigator.pop(c); _showChargeForm('بطاقة نيو'); },
+            ),
+            ListTile(
+              leading: Container(width: 48, height: 32, decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(6)), child: const Center(child: Text('MC', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+              title: const Text('الشحن عن طريق بطاقة ماستر كارد'),
+              onTap: () { Navigator.pop(c); _showChargeForm('بطاقة ماستر كارد'); },
+            ),
+            const SizedBox(height: 12),
+            const Text('الاشتراكات:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('الاشتراك الأسبوعي: 5000 دينار'),
+            const Text('الاشتراك الشهري: 20000 دينار'),
+            const SizedBox(height: 12),
+            const Text('للتواصل مع موظف الحسابات:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('الرقم: 07819809464'),
+            const Text('واتساب فقط'),
+            ElevatedButton(onPressed: openWhatsApp, child: const Text('مراسلة عبر واتساب')),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showChargeForm(String method) {
@@ -373,11 +404,48 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
+  Widget _pendingCaptainsWidget() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('طلبات كباتن جديدة - تشوف صورهم وتوافق او ترفض', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        ...pendingCaptains.map((cap) => Card(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              children: [
+                ListTile(title: Text('${cap['name']} - ${cap['phone']}'), subtitle: Text('الحالة: ${cap['status']}')),
+                const Text('دوس على اي صورة حتى تكبر وتشوفها واضحة'),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: Column(children: [Container(height: 80, color: Colors.grey[300], child: const Center(child: Text('👤\nالشخصية'))), const Text('الشخصية')])),
+                  const SizedBox(width: 6),
+                  Expanded(child: Column(children: [Container(height: 80, color: Colors.grey[300], child: const Center(child: Text('🪪\nالهوية'))), const Text('الهوية')])),
+                  const SizedBox(width: 6),
+                  Expanded(child: Column(children: [Container(height: 80, color: Colors.grey[300], child: const Center(child: Text('🛺\nالتكتك'))), const Text('التكتك')])),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { setState(() => cap['status'] = 'تمت الموافقة ✅ - يكدر يشتغل'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تمت الموافقة على ${cap['name']}'))); }, child: const Text('✅ موافقة', style: TextStyle(color: Colors.white)))),
+                  const SizedBox(width: 8),
+                  Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () { setState(() => cap['status'] = 'تم الرفض ❌'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم رفض ${cap['name']}'))); }, child: const Text('❌ رفض', style: TextStyle(color: Colors.white)))),
+                ]),
+              ],
+            ),
+          ),
+        )),
+      ],
+    );
+  }
+
   Widget _buildAdmin() {
     return ListView(padding: const EdgeInsets.all(16), children: [
       const Text('الادارة - كل تفاصيل التطبيق', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)), const SizedBox(height: 12),
       Row(children: [Expanded(child: _statCard('عدد الرحلات\nكروه', '$krohCount')), Expanded(child: _statCard('عدد طلبات\nالمسواك', '$maswakCount'))]),
       Row(children: [Expanded(child: _statCard('عدد المشتركين\nالزبائن', '${customers.length}')), Expanded(child: _statCard('عدد الكباتن', '${captains.length}'))]),
+      const SizedBox(height: 16),
+      _pendingCaptainsWidget(),
       const SizedBox(height: 16),
       const Text('كل الطلبات - كروه او مسواك', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
       ...allOrders.map((o) => Card(child: ListTile(title: Text('${o.type} - ${o.details}'), subtitle: Text('الكابتن: ${o.captain}'), trailing: Text('${o.total}', style: const TextStyle(fontWeight: FontWeight.bold))))),
