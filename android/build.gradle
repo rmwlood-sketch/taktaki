@@ -1,4 +1,20 @@
 
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url "https://storage.googleapis.com/download.flutter.io"
+        }
+    }
+}
 
 rootProject.buildDir = '../build'
 
@@ -8,4 +24,5 @@ subprojects {
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject
+    delete rootProject.buildDir
+}
