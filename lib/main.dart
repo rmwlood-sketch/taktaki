@@ -330,7 +330,10 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Expanded(
                   child: FlutterMap(
-                    options: MapOptions(center: myPos, zoom: 15.0),
+  options: MapOptions(
+  initialCenter: myPos,
+  initialZoom: 15.0,
+),
                     children: [
                       TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
                       MarkerLayer(markers: [
