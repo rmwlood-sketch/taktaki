@@ -52,9 +52,9 @@ class _HomePageState extends State<HomePage> {
   String selectedEmoji = '💊';
   List<Item> cart = [];
   int get cartTotal => cart.fold(0, (s, e) => s + (e.price * e.qty));
-  int get maswakFee => 2000;
-  int get deliveryFee => 1500;
-  int get grandTotal => cartTotal + maswakFee + deliveryFee;
+  int get maswakFee => 1500;
+  int get deliveryFee => 0;
+int get grandTotal => cartTotal + maswakFee;
   List<String> allNotifications = ['👋 اهلا بيك بتكتكي - سبع البور'];
   List<String> adminNotifications = [];
   List<OrderInfo> allOrders = [OrderInfo('🚕 كروه', 'من السوداني الى المستشفى', 1000, 'كابتن احمد')];
