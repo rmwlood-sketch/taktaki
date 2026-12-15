@@ -41,11 +41,11 @@ class CaptainInfo {
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
+   @override
+ State<HomePage> createState() => _HomePageState();
+} 
+    class _HomePageState extends State<HomePage> {
+  String selectedPaymentMethod = 'الدفع عند الاستلام';
   int _index = 0;
   final ImagePicker _picker = ImagePicker();
   bool idUploaded = false; bool tuktukUploaded = false; bool personalUploaded = false;
