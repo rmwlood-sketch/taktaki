@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage> {
     {'name': 'اسواق', 'image': 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400'},
     {'name': 'قرطاسية', 'image': 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?w=400'},
     {'name': 'عطور ومكياج', 'image': 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400'},
-    {'name': 'احذية', 'image': 'https://images.unsplash.com/photo-154229102 6-7eec264c27ff?w=400'},
+    {'name': 'احذية', 'image': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'},
     {'name': 'كهربائيات', 'image': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'},
     {'name': 'ادوات منزلية', 'image': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400'},
     {'name': 'العاب اطفال', 'image': 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400'},
@@ -151,4 +151,67 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (c) {
         return StatefulBuilder(
-          builder
+          builder: (c2, setD) {
+            return AlertDialog(
+              title: const Text('تسجيل كابتن جديد'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الكابتن')),
+                    TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+                    TextField(controller: vNum, decoration: const InputDecoration(labelText: 'رقم المركبة')),
+                    DropdownButton<String>(value: vType, isExpanded: true, items: const [DropdownMenuItem(value: 'تكتك', child: Text('تكتك 🛺')), DropdownMenuItem(value: 'دراجة', child: Text('دراجة 🏍️'))], onChanged: (v) => setD(() => vType = v!)),
+                    DropdownButton<String>(value: vColor, isExpanded: true, items: const [DropdownMenuItem(value: 'احمر', child: Text('احمر')), DropdownMenuItem(value: 'اسود', child: Text('اسود')), DropdownMenuItem(value: 'ابيض', child: Text('ابيض')), DropdownMenuItem(value: 'اصفر', child: Text('اصفر'))], onChanged: (v) => setD(() => vColor = v!)),
+                  ],
+                ),
+              ),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    if (name.text.trim().isEmpty || phone.text.trim().isEmpty || vNum.text.trim().isEmpty) return;
+                    setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: '')));
+                    Navigator.pop(c);
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك ككابتن ✅')));
+                  },
+                  child: const Text('تسجيل'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _registerShopOwner() {
+    TextEditingController shop = TextEditingController();
+    TextEditingController phone = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: const Text('تسجيل صاحب محل'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: shop, decoration: const InputDecoration(labelText: 'اسم المحل')),
+              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+              const SizedBox(height: 8),
+              const Text('بعد التسجيل تكدر تضيف بضاعتك: صورة + فيديو + سعر من يمك', style: TextStyle(fontSize: 12)),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                if (shop.text.trim().isEmpty || phone.text.trim().isEmpty) return;
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيل المحل ✅ - هسه ضيف بضاعتك')));
+              },
+              child: const Text('تسجيل'),
+            ),
+          ],
+        );
+      },
+    );
+  }
