@@ -406,3 +406,68 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
+  void _showAdminPanel() {
+    TextEditingController pass = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: const Text('🔐 دخول الادارة'),
+          content: TextField(controller: pass, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة السر')),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(c);
+                if (pass.text.trim() == adminPassword) {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+                    appBar: AppBar(title: const Text('👑 الاداره - تكتكي')),
+                    body: ListView(
+                      padding: const EdgeInsets.all(12),
+                      children: [
+                        Card(child: ListTile(title: const Text('📊 احصائيات'), subtitle: Text('زبائن: ${customers.length} | كباتن: ${captains.length} | طلبات: ${orders.length}'))),
+                        Card(child: ListTile(title: const Text('👥 الكباتن'), subtitle: Text(captains.map((e) => e.name).join(' ، ')))),
+                        Card(child: ListTile(title: const Text('📦 الطلبات'), subtitle: Text(orders.isEmpty ? 'ماكو طلبات بعد' : orders.map((e) => e['items'].toString()).join(' | ')))),
+                        Card(child: ListTile(title: const Text('💰 المحفظة'), subtitle: const Text('اشتراك اسبوعي 5000 | شهري 20000'))),
+                        Card(child: ListTile(title: const Text('📞 رقم الادمن'), subtitle: Text(adminPhone))),
+                      ],
+                    ),
+                  )));
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('كلمة السر غلط')));
+                }
+              },
+              child: const Text('دخول'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showWalletPage() {
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: const Text('💰 محفظتي'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('رصيدك: $walletBalance دينار', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              const Text('شحن عبر زين كاش / ماستر كارد'),
+              const Text('رقم الادارة: 07819809464', style: TextStyle(fontSize: 13)),
+              const SizedBox(height: 10),
+              const Text('اشتراك اسبوعي 5000 | شهري 20000', style: TextStyle(fontWeight: FontWeight.bold)),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () async { final uri = Uri.parse('https://wa.me/9647819809464'); try { await launchUrl(uri); } catch (_) {} },
+              child: const Text('شحن واتساب'),
+            ),
+          ],
+        );
+      },
+    );
+  }
