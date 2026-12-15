@@ -215,3 +215,94 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
+  void _askShopCount() {
+    int count = 1;
+    showDialog(
+      context: context,
+      builder: (c) {
+        return StatefulBuilder(
+          builder: (c2, setD) {
+            return AlertDialog(
+              title: const Text('كم محل تريد تطلب منه؟'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('عدد المحلات: $count', style: const TextStyle(fontSize: 18)),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(onPressed: () { if (count > 1) setD(() => count--); }, icon: const Icon(Icons.remove_circle, color: Colors.red, size: 32)),
+                      const SizedBox(width: 20),
+                      IconButton(onPressed: () { if (count < 3) setD(() => count++); }, icon: const Icon(Icons.add_circle, color: Colors.green, size: 32)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text('الكروه: ${count == 1 ? 1500 : count == 2 ? 1750 : 2000} دينار', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('التوصيل بدراجة، واذا ماكو دراجة يتحول لتكتك', style: TextStyle(fontSize: 12)),
+                ],
+              ),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(c);
+                    sendOrderToCaptain(false, shopCount: count);
+                  },
+                  child: const Text('اطلب هسه'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void sendOrderToCaptain(bool fromMap, {int shopCount = 1}) {
+    int fare = shopCount == 1 ? 1500 : shopCount == 2 ? 1750 : 2000;
+    Map<String, dynamic> order = {
+      'shopCount': shopCount,
+      'items': selectedSection.isEmpty ? 'طلب عام' : selectedSection,
+      'fare': fare,
+      'customerPhone': customers.isEmpty ? '07800000000' : customers.last['phone'],
+    };
+    setState(() => orders.add(order));
+    showCaptainOrderView(order);
+  }
+
+  void showCaptainOrderView(Map<String, dynamic> order) {
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: const Text('🛒 طلب جديد للكابتن'),
+          content: Text(
+            'عدد المحلات: ${order['shopCount'] ?? 1}\n'
+            'المواد: ${order['items'] ?? ''}\n'
+            'الكروه الك: ${order['fare'] ?? 1500}\n\n'
+            '📱 رقم الزبون: ${order['customerPhone'] ?? '—'}\n'
+            'اتصل بيه من توصل، وسلمه طلب جاهز',
+          ),
+          actions: [
+            ElevatedButton(onPressed: () async { final uri = Uri.parse('tel:${order['customerPhone'] ?? ''}'); try { await launchUrl(uri); } catch (_) {} }, style: ElevatedButton.styleFrom(backgroundColor: Colors.green), child: const Text('📞 اتصل بالزبون', style: TextStyle(color: Colors.white))),
+            ElevatedButton(onPressed: () => Navigator.pop(c), style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan), child: const Text('✅ اقبل الطلب', style: TextStyle(color: Colors.white))),
+          ],
+        );
+      },
+    );
+  }
+
+  void applyPenalty(CaptainInfo cap) {
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: Text('عقوبة - ${cap.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: ['تنبيه اول مرة ⚠️', 'ايقاف يوم واحد ⛔', 'ايقاف اسبوع ⛔', 'حظر نهائي 🚫'].map((e) => ListTile(title: Text(e), onTap: () { setState(() => cap.penalty = e); Navigator.pop(c); })).toList(),
+          ),
+        );
+      },
+    );
+  }
