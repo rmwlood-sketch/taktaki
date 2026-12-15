@@ -576,3 +576,179 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
+  void _showSectionPage(String sectionName) {
+    setState(() => selectedSection = sectionName);
+    List<Product> list = products.where((p) => p.shop == sectionName).toList();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(sectionName)),
+          body: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    Expanded(child: ElevatedButton(onPressed: () => _addProduct(sectionName), child: const Text('➕ اضف بضاعتك'))),
+                    const SizedBox(width: 8),
+                    Expanded(child: ElevatedButton(onPressed: () => showChatPage(sectionName), child: const Text('💬 راسل المحل'))),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: list.isEmpty
+                    ? const Center(child: Text('ماكو بضاعة بعد بهذا القسم\nصاحب المحل يضيفها من زر اضف بضاعتك', textAlign: TextAlign.center))
+                    : ListView.builder(
+                        itemCount: list.length,
+                        itemBuilder: (c, i) {
+                          return Card(child: ListTile(title: Text(list[i].name), subtitle: Text('السعر: ${list[i].price} دينار - المحل: ${list[i].shop}'), trailing: const Text('🎥 📸')));
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showCaptainCard() {
+    CaptainInfo cap = captains.isNotEmpty ? captains.first : CaptainInfo(name: 'كابتن احمد', phone: '07800000001', vehicleType: 'تكتك', vehicleNumber: '12345', vehicleColor: 'احمر', photo: '');
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: Text('كابتنك - ${cap.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircleAvatar(radius: 40, child: Text('🧔', style: TextStyle(fontSize: 40))),
+              const SizedBox(height: 8),
+              Text('الاسم: ${cap.name}'),
+              Text('المركبة: ${cap.vehicleType} - ${cap.vehicleColor}'),
+              Text('رقم المركبة: ${cap.vehicleNumber}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('الهاتف: ${cap.phone}'),
+              Text('التقييم: ⭐ ${cap.rating}'),
+              const SizedBox(height: 8),
+              const Text('تأكد من رقم المركبة قبل ما تصعد', style: TextStyle(color: Colors.red, fontSize: 12)),
+            ],
+          ),
+          actions: [
+            ElevatedButton(onPressed: () async { final uri = Uri.parse('tel:${cap.phone}'); try { await launchUrl(uri); } catch (_) {} }, child: const Text('📞 اتصال')),
+            ElevatedButton(onPressed: () { Navigator.pop(c); showChatPage(cap.name); }, child: const Text('💬 محادثة')),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHome() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: const Color(0xFF1A1A2E), borderRadius: BorderRadius.circular(16)),
+            child: const Column(
+              children: [
+                Text('🛺 TAKTAKI - تكتكي', style: TextStyle(color: Colors.amber, fontSize: 28, fontWeight: FontWeight.bold)),
+                SizedBox(height: 4),
+                Text('في سبع البور', style: TextStyle(color: Colors.white, fontSize: 18)),
+                SizedBox(height: 4),
+                Text('توصيل - نقل - تسوق من كل محلات سبع البور', style: TextStyle(color: Colors.white70, fontSize: 13)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Card(color: Colors.orange.shade100, child: ListTile(title: const Text('🏍️ توصيل'), subtitle: const Text('بدراجة - 1500'), onTap: () => _askShopCount()))),
+              const SizedBox(width: 8),
+              Expanded(child: Card(color: Colors.cyan.shade100, child: ListTile(title: const Text('🛺 تكتك'), subtitle: const Text('نقل - 1000'), onTap: () => _askShopCount()))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network('https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800', height: 140, width: double.infinity, fit: BoxFit.cover),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () => _askShopCount(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.white)))),
+              const SizedBox(width: 8),
+              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () => _showSectionPage('بقالة وخضرة'), child: const Text('🛒 تسوق هسه', style: TextStyle(color: Colors.white)))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: OutlinedButton(onPressed: _registerCustomer, child: const Text('زبون'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: _registerCaptain, child: const Text('كابتن'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: _registerShopOwner, child: const Text('صاحب محل'))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: OutlinedButton(onPressed: _showWalletPage, child: const Text('💰 محفظتي'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: openMapPage, child: const Text('📍 تتبع طلبي'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: _showMyChatsPage, child: const Text('💬 محادثاتي'))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: OutlinedButton(onPressed: _showCaptainCard, child: const Text('🧔 بطاقة الكابتن'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: () async { final uri = Uri.parse('tel:$adminPhone'); try { await launchUrl(uri); } catch (_) {} }, child: const Text('📞 اتصل بالادارة'))),
+              const SizedBox(width: 6),
+              Expanded(child: OutlinedButton(onPressed: _showAdminPanel, child: const Text('👑 الادارة'))),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('🛒 اقسام السوق - 22 قسم', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.1),
+            itemCount: sections.length,
+            itemBuilder: (c, i) {
+              return GestureDetector(
+                onTap: () => _showSectionPage(sections[i]['name']!),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(sections[i]['image']!, fit: BoxFit.cover),
+                      Container(color: Colors.black54),
+                      Center(child: Text(sections[i]['name']!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold))),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('🛺 تكتكي - سبع البور'), backgroundColor: const Color(0xFF1A1A2E), foregroundColor: Colors.white),
+      body: _buildHome(),
+      floatingActionButton: FloatingActionButton(onPressed: () => _askShopCount(), backgroundColor: Colors.orange, child: const Icon(Icons.add, color: Colors.white)),
+    );
+  }
+}
