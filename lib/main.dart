@@ -56,7 +56,7 @@ class _HomePageState extends State<HomePage> {
   String selectedEmoji = '💊';
   List<Item> cart = [];
   int get cartTotal => cart.fold(0, (s, e) => s + (e.price * e.qty));
-  int get maswakFee => 1500;
+  int get maswakFee => 1000;
   int get deliveryFee => 0;
 int get grandTotal => cartTotal + maswakFee;
   List<String> allNotifications = ['👋 اهلا بيك بتكتكي - سبع البور'];
