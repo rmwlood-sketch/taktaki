@@ -471,3 +471,108 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
+  void showChatPage(String withName) {
+    TextEditingController msg = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: Text('💬 محادثة مع $withName'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('اكتب رسالتك، وتوصل للطرف الثاني', style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 10),
+              TextField(controller: msg, decoration: const InputDecoration(labelText: 'اكتب رسالتك هنا', border: OutlineInputBorder())),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                if (msg.text.trim().isEmpty) return;
+                setState(() => myChats.add({'name': withName, 'last': msg.text.trim()}));
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال رسالتك ✅')));
+              },
+              child: const Text('ارسال'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showMyChatsPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('💬 محادثاتي')),
+          body: myChats.isEmpty
+              ? const Center(child: Text('ماكو محادثات بعد\nدوس على اي محل او كابتن وابدأ محادثة', textAlign: TextAlign.center))
+              : ListView.builder(
+                  itemCount: myChats.length,
+                  itemBuilder: (c, i) {
+                    return Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Text('💬')),
+                        title: Text(myChats[i]['name'] ?? ''),
+                        subtitle: Text(myChats[i]['last'] ?? ''),
+                        onTap: () => showChatPage(myChats[i]['name'] ?? ''),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addProduct(String shopName) async {
+    TextEditingController name = TextEditingController();
+    TextEditingController price = TextEditingController();
+    String img = '';
+    String vid = '';
+    showDialog(
+      context: context,
+      builder: (c) {
+        return StatefulBuilder(
+          builder: (c2, setD) {
+            return AlertDialog(
+              title: Text('اضافة بضاعة - $shopName'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم البضاعة')),
+                    TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر - من يمك انت')),
+                    const SizedBox(height: 10),
+                    Text(img.isEmpty ? '⚠️ لازم صورة للبضاعة' : '✅ تم اختيار صورة'),
+                    ElevatedButton(onPressed: () async { final XFile? f = await ImagePicker().pickImage(source: ImageSource.gallery); if (f != null) setD(() => img = f.path); }, child: const Text('📸 اختار صورة')),
+                    const SizedBox(height: 8),
+                    Text(vid.isEmpty ? '⚠️ لازم فيديو للبضاعة' : '✅ تم اختيار فيديو'),
+                    ElevatedButton(onPressed: () async { final XFile? f = await ImagePicker().pickVideo(source: ImageSource.gallery); if (f != null) setD(() => vid = f.path); }, child: const Text('🎥 اختار فيديو')),
+                  ],
+                ),
+              ),
+              actions: [
+                ElevatedButton(
+                  onPressed: () {
+                    if (name.text.trim().isEmpty || price.text.trim().isEmpty) return;
+                    if (img.isEmpty || vid.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم صورة + فيديو للبضاعة')));
+                      return;
+                    }
+                    setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: shopName)));
+                    Navigator.pop(c);
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم اضافة البضاعة ✅')));
+                  },
+                  child: const Text('اضافة'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
