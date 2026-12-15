@@ -87,4 +87,68 @@ class _HomePageState extends State<HomePage> {
     {'name': 'اسواق', 'image': 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400'},
     {'name': 'قرطاسية', 'image': 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?w=400'},
     {'name': 'عطور ومكياج', 'image': 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400'},
-    {'name': 'احذية', 'image': 'https://images.unsplash.com/photo-154229102
+    {'name': 'احذية', 'image': 'https://images.unsplash.com/photo-154229102 6-7eec264c27ff?w=400'},
+    {'name': 'كهربائيات', 'image': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'},
+    {'name': 'ادوات منزلية', 'image': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400'},
+    {'name': 'العاب اطفال', 'image': 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400'},
+    {'name': 'زهور وهدايا', 'image': 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400'},
+    {'name': 'خدمات اخرى', 'image': 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400'},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _setupPush();
+  }
+
+  Future<void> _setupPush() async {
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+    await messaging.requestPermission();
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (message.notification != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message.notification!.title ?? 'اشعار جديد')));
+      }
+    });
+  }
+  void _registerCustomer() {
+    TextEditingController name = TextEditingController();
+    TextEditingController phone = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: const Text('تسجيل زبون جديد'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                if (name.text.trim().isEmpty || phone.text.trim().isEmpty) return;
+                setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
+              },
+              child: const Text('تسجيل'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _registerCaptain() {
+    TextEditingController name = TextEditingController();
+    TextEditingController phone = TextEditingController();
+    TextEditingController vNum = TextEditingController();
+    String vType = 'تكتك';
+    String vColor = 'احمر';
+    showDialog(
+      context: context,
+      builder: (c) {
+        return StatefulBuilder(
+          builder
