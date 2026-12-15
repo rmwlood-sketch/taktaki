@@ -306,3 +306,103 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
+  Future<void> openMapPage() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شغل GPS من تلفونك اول شي')));
+      return;
+    }
+    LocationPermission perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.denied) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم تسمح للتطبيق يعرف موقعك')));
+        return;
+      }
+    }
+    Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    LatLng myPos = LatLng(pos.latitude, pos.longitude);
+    LatLng capPos = LatLng(pos.latitude + 0.005, pos.longitude + 0.005);
+    setState(() { customerPos = myPos; captainPos = capPos; });
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (c) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('📍 موقعك وموقع الكابتن - سبع البور')),
+            body: Column(
+              children: [
+                Expanded(
+                  child: FlutterMap(
+  options: MapOptions(
+  initialCenter: myPos,
+  initialZoom: 15.0,
+),
+                    children: [
+                      TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
+                      MarkerLayer(markers: [
+                        Marker(point: myPos, width: 50, height: 50, child: const Icon(Icons.location_pin, color: Colors.blue, size: 40)),
+                        Marker(point: capPos, width: 50, height: 50, child: const Text('🛺', style: TextStyle(fontSize: 36))),
+                      ]),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('📍 موقعك الحقيقي: ${myPos.latitude.toStringAsFixed(4)} , ${myPos.longitude.toStringAsFixed(4)}', style: const TextStyle(fontSize: 13)),
+                      const Text('🛺 الكابتن قريب منك - يتحرك وياك لحظة بلحظة', style: TextStyle(fontSize: 13)),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => Navigator.pop(c), child: const Text('❌ رفض', style: TextStyle(color: Colors.white, fontSize: 13)))),
+                          const SizedBox(width: 6),
+                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { Navigator.pop(c); sendOrderToCaptain(true); }, child: const Text('✅ قبول', style: TextStyle(color: Colors.white, fontSize: 13)))),
+                          const SizedBox(width: 6),
+                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () { Navigator.pop(c); showRatingDialog('كابتن احمد'); }, child: const Text('⚠️ شكوى', style: TextStyle(color: Colors.white, fontSize: 13)))),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void showRatingDialog(String name) {
+    showDialog(
+      context: context,
+      builder: (c) {
+        return AlertDialog(
+          title: Text('قيم $name'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('شلون كانت خدمته؟'),
+              const SizedBox(height: 10),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => const Text('⭐', style: TextStyle(fontSize: 28)))),
+            ],
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شكرا على تقييمك ⭐⭐⭐⭐⭐')));
+              },
+              child: const Text(' ارسال التقييم'),
+            ),
+          ],
+        );
+      },
+    );
+  }
