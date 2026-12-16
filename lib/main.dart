@@ -71,29 +71,27 @@ class _HomePageState extends State<HomePage> {
   LatLng? captainPos;
   String selectedSection = '';
 
-  List<Map<String, String>> sections = [
-    {'name': 'بقالة وخضرة', 'image': 'https://images.unsplash.com/photo-1542838132-92c7b3f7a1e6?w=400'},
-    {'name': 'صيدلية', 'image': 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400'},
-    {'name': 'مطعم واكلات جاهزة', 'image': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400'},
-    {'name': 'لحوم ودجاج', 'image': 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=400'},
-    {'name': 'فواكه', 'image': 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400'},
-    {'name': 'حلويات', 'image': 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400'},
-    {'name': 'مشروبات غازية', 'image': 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=400'},
-    {'name': 'غاز وبانزين ودهن', 'image': 'https://images.unsplash.com/photo-1527018601619-a508a2be00cd?w=400'},
-    {'name': 'ملابس شتوية وصيفية', 'image': 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400'},
-    {'name': 'مواد بناء', 'image': 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=400'},
-    {'name': 'موبايلات واكسسوارات', 'image': 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400'},
-    {'name': 'منظفات', 'image': 'https://images.unsplash.com/photo-1585421514738-01798e348b17?w=400'},
-    {'name': 'مخابز وصمون', 'image': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400'},
-    {'name': 'اسواق', 'image': 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400'},
-    {'name': 'قرطاسية', 'image': 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?w=400'},
-    {'name': 'عطور ومكياج', 'image': 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400'},
-    {'name': 'احذية', 'image': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'},
-    {'name': 'كهربائيات', 'image': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'},
-    {'name': 'ادوات منزلية', 'image': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400'},
-    {'name': 'العاب اطفال', 'image': 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400'},
-    {'name': 'زهور وهدايا', 'image': 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400'},
-    {'name': 'خدمات اخرى', 'image': 'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400'},
+  
+      List<Map<String, String>> sections = [
+    {'name': 'قسم الصيدليه / الأطباء', 'image': 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400'},
+    {'name': 'قسم المطاعم والكافتريات', 'image': 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400'},
+    {'name': 'قسم الملابس الرجاليه', 'image': 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=400'},
+    {'name': 'قسم الملابس النسائيه', 'image': 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400'},
+    {'name': 'قسم ملابس الاطفال', 'image': 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=400'},
+    {'name': 'قسم الكوزمتك ومستحضرات التجميل', 'image': 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400'},
+    {'name': 'قسم الانشائيه والعدد اليدويه', 'image': 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=400'},
+    {'name': 'قسم البقاله / علوه مخضر', 'image': 'https://images.unsplash.com/photo-1542838132-92c7b3f7a1e6?w=400'},
+    {'name': 'قسم الحلاقه / حجز مكانك', 'image': 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400'},
+    {'name': 'قسم محطات الغسل والتشحيم', 'image': 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=400'},
+    {'name': 'قسم محطات الغاز والبانزين والنفط', 'image': 'https://images.unsplash.com/photo-1527018601619-a508a2be00cd?w=400'},
+    {'name': 'قسم الحلويات والكيك', 'image': 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400'},
+    {'name': 'قسم المأكولات الجاهزه / بيتزا همبركر شاورما', 'image': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400'},
+    {'name': 'قسم العاب الاطفال', 'image': 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400'},
+    {'name': 'قسم المفروشات المنزليه', 'image': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400'},
+    {'name': 'قسم المزادات والأثاث المنزلي', 'image': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400'},
+    {'name': 'قسم الموبايلات والاكسسوارات', 'image': 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400'},
+    {'name': 'قسم المخابز والافران', 'image': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400'},
+    {'name': 'قسم المولات والأسواق', 'image': 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400'},
   ];
 
   @override
