@@ -488,8 +488,9 @@ class _HomePageState extends State<HomePage> {
           ),
           actions: [
             ElevatedButton(
-              onPressed: () {
+              onPressed: ()async {
                 if (msg.text.trim().isEmpty) return;
+       await FirebaseFirestore.instance.collection('chats').add({'withName': withName, 'message': msg.text.trim(), 'sender': 'زبون', 'createdAt': FieldValue.serverTimestamp()}); 
                 setState(() => myChats.add({'name': withName, 'last': msg.text.trim()}));
                 Navigator.pop(c);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال رسالتك ✅')));
