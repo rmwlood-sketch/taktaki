@@ -61,8 +61,8 @@ class _HomePageState extends State<HomePage> {
   double walletBalance = 0;
   List<Map<String, dynamic>> customers = [];
   List<CaptainInfo> captains = [
-    CaptainInfo(name: 'كابتن احمد', phone: '07800000001', vehicleType: 'تكتك', vehicleNumber: '12345', vehicleColor: 'احمر', photo: ''),
-    CaptainInfo(name: 'كابتن علي', phone: '07800000002', vehicleType: 'دراجة', vehicleNumber: '67890', vehicleColor: 'اسود', photo: ''),
+
+    
   ];
   List<Map<String, dynamic>> orders = [];
   List<Product> products = [];
