@@ -713,11 +713,29 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('🛒 اقسام السوق - 22 قسم', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+          
+          SizedBox(
+            width: double.infinity,
+            height: 60,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A1A2E), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              onPressed: _showMarketPage,
+              child: const Text('🛒 سوق سبع البور الكبير', style: TextStyle(color: Colors.amber, fontSize: 20, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );    
+  }
+  
+  void _showMarketPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('🛒 سوق سبع البور الكبير'), backgroundColor: const Color(0xFF1A1A2E), foregroundColor: Colors.white),
+          body: GridView.builder(
+            padding: const EdgeInsets.all(12),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.1),
             itemCount: sections.length,
             itemBuilder: (c, i) {
@@ -737,11 +755,10 @@ class _HomePageState extends State<HomePage> {
               );
             },
           ),
-        ],
+        ),
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
