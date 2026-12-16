@@ -613,7 +613,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _showCaptainCard() {
-    CaptainInfo cap = captains.isNotEmpty ? captains.first : CaptainInfo(name: 'كابتن احمد', phone: '07800000001', vehicleType: 'تكتك', vehicleNumber: '12345', vehicleColor: 'احمر', photo: '');
+    CaptainInfo cap = captains.first ;
     showDialog(
       context: context,
       builder: (c) {
