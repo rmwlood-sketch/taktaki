@@ -689,17 +689,17 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(width: 6),
               Expanded(child: OutlinedButton(onPressed: _registerCaptain, child: const Text('كابتن'))),
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _registerShopOwner, child: const Text('صاحب محل'))),
+              
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: OutlinedButton(onPressed: _showWalletPage, child: const Text('💰 محفظتي'))),
+          
               const SizedBox(width: 6),
               Expanded(child: OutlinedButton(onPressed: openMapPage, child: const Text('📍 تتبع طلبي'))),
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _showMyChatsPage, child: const Text('💬 محادثاتي'))),
+              
             ],
           ),
           const SizedBox(height: 8),
