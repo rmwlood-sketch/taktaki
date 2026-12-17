@@ -669,7 +669,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               Expanded(child: Card(color: Colors.orange.shade100, child: ListTile(title: const Text('🏍️ توصيل'), subtitle: const Text('بدراجة - 1500'), onTap: () => _askShopCount()))),
               const SizedBox(width: 8),
-              Expanded(child: Card(color: Colors.cyan.shade100, child: ListTile(title: const Text('🛺 تكتك'), subtitle: const Text('نقل - 1000'), onTap: () => _askShopCount()))),
+              Expanded(child: Card(color: Colors.cyan.shade100, child: ListTile(title: const Text('🛺 تكتك'), subtitle: const Text('نقل - 1000'), onTap: () => _orderTaktak()))),
             ],
           ),
           const SizedBox(height: 8),
@@ -680,7 +680,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () => _askShopCount(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.white)))),
+              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () => _orderTaktak(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.white)))),
               const SizedBox(width: 8),
               Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () => _showSectionPage('بقالة وخضرة'), child: const Text('🛒 تسوق هسه', style: TextStyle(color: Colors.white)))),
             ],
