@@ -174,7 +174,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                 ElevatedButton(
                   onPressed: () async{
                     if (name.text.trim().isEmpty || phone.text.trim().isEmpty || vNum.text.trim().isEmpty) return;
-                    await FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo': '', 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
+               var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);       FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo': '', 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: '')));
                     Navigator.pop(c);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك ككابتن ✅')));
