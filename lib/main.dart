@@ -152,7 +152,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
     TextEditingController phone = TextEditingController();
     TextEditingController vNum = TextEditingController();
     String vType = 'تكتك';
-    String vColor = 'احمر';
+    String vColor = 'احمر';String capPhoto = '';
     showDialog(
       context: context,
       builder: (c) {
@@ -168,7 +168,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                     TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
                     TextField(controller: vNum, decoration: const InputDecoration(labelText: 'رقم المركبة')),
                     DropdownButton<String>(value: vType, isExpanded: true, items: const [DropdownMenuItem(value: 'تكتك', child: Text('تكتك 🛺')), DropdownMenuItem(value: 'دراجة', child: Text('دراجة 🏍️'))], onChanged: (v) => setD(() => vType = v!)),
-                    DropdownButton<String>(value: vColor, isExpanded: true, items: const [DropdownMenuItem(value: 'احمر', child: Text('احمر')), DropdownMenuItem(value: 'اسود', child: Text('اسود')), DropdownMenuItem(value: 'ابيض', child: Text('ابيض')), DropdownMenuItem(value: 'اصفر', child: Text('اصفر'))], onChanged: (v) => setD(() => vColor = v!)),
+                    DropdownButton<String>(value: vColor, isExpanded: true, items: const [DropdownMenuItem(value: 'احمر', child: Text('احمر')), DropdownMenuItem(value: 'اسود', child: Text('اسود')), DropdownMenuItem(value: 'ابيض', child: Text('ابيض')), DropdownMenuItem(value: 'اصفر', child: Text('اصفر'))], onChanged: (v) => setD(() => vColor = v!)),ElevatedButton(onPressed: () async { var img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 30, maxWidth: 300); if (img != null) { var bytes = await img.readAsBytes(); setD(() => capPhoto = base64Encode(bytes)); } }, child: Text(capPhoto.isEmpty ? '📷 اختار صورة الكابتن' : '✅ تم اختيار الصورة')),
                   ],
                 ),
               ),
@@ -176,8 +176,8 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                 ElevatedButton(
                   onPressed: () async{
                     if (name.text.trim().isEmpty || phone.text.trim().isEmpty || vNum.text.trim().isEmpty) return;
-               var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);       FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo': '', 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
-                    setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: '')));
+               var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
+                    setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
                     Navigator.pop(c);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك ككابتن ✅')));
                   },
