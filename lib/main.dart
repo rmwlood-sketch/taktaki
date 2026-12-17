@@ -131,7 +131,7 @@ Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance()
               onPressed: () async{
                 if (name.text.trim().isEmpty || phone.text.trim().isEmpty) return;
      var prefs = await SharedPreferences.getInstance(); await prefs.setString('myPhone', phone.text.trim()); await prefs.setString('myName', name.text.trim());
-                await FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
+                 FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                 setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
                 Navigator.pop(c);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
