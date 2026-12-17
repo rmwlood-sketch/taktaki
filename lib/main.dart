@@ -100,7 +100,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
  _loadMe();
     _setupPush();
-  }
+  _startGps(); }
 Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance(); String? p = prefs.getString('myPhone'); String? n = prefs.getString('myName'); if (p != null && p.isNotEmpty) { setState(() => customers.add({'name': n ?? '', 'phone': p})); } }
   Future<void> _setupPush() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
@@ -111,7 +111,8 @@ Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance()
       }
     });
   }
-  void _registerCustomer() {
+Future<void> _startGps() async { try { var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return; Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }  void _registerCustomer() {
+    Future<void> _startGps2() async { try { var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return; Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }
     TextEditingController name = TextEditingController();
     TextEditingController phone = TextEditingController();
     showDialog(
