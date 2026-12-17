@@ -98,9 +98,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+ _loadMe();
     _setupPush();
   }
-
+Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance(); String? p = prefs.getString('myPhone'); String? n = prefs.getString('myName'); if (p != null && p.isNotEmpty) { setState(() => customers.add({'name': n ?? '', 'phone': p})); } }
   Future<void> _setupPush() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
     await messaging.requestPermission();
