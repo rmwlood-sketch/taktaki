@@ -258,8 +258,12 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
-
-  void sendOrderToCaptain(bool fromMap, {int shopCount = 1}) {
+void _orderTaktak() {
+TextEditingController fromCtrl = TextEditingController();
+TextEditingController toCtrl = TextEditingController();
+showDialog(context: context, builder: (c) { return AlertDialog(title: const Text('🛺 اطلب تكتك - نقل 1000'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: fromCtrl, decoration: const InputDecoration(labelText: 'حدد مكانك')), TextField(controller: toCtrl, decoration: const InputDecoration(labelText: 'الى اين')), const SizedBox(height: 10), const Text('الاجرة: 1000 دينار', style: TextStyle(fontWeight: FontWeight.bold)), const Text('موقعك ينأخذ بالـ GPS من تدوس اطلب', style: TextStyle(fontSize: 12))]), actions: [ElevatedButton(onPressed: () async { if (fromCtrl.text.trim().isEmpty || toCtrl.text.trim().isEmpty) return; double? lat; double? lng; try { var pos = await Geolocator.getCurrentPosition(); lat = pos.latitude; lng = pos.longitude; } catch (_) {} await FirebaseFirestore.instance.collection('orders').add({'type': 'نقل', 'from': fromCtrl.text.trim(), 'to': toCtrl.text.trim(), 'fare': 1000, 'customerPhone': customers.isEmpty ? '' : customers.last['phone'], 'lat': lat, 'lng': lng, 'status': 'waiting', 'createdAt': FieldValue.serverTimestamp()}); Navigator.pop(c); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال طلبك للكابتن ✅'))); }, child: const Text('اطلب هسه'))]); });
+}
+  void sendOrderToCaptain(bool fromMap, {int shopCount = 1})async {
     int fare = shopCount == 1 ? 1500 : shopCount == 2 ? 1750 : 2000;
     Map<String, dynamic> order = {
       'shopCount': shopCount,
