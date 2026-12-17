@@ -100,8 +100,9 @@ class _HomePageState extends State<HomePage> {
     super.initState();
  _loadMe();
     _setupPush();
-  _startGps(); }
-Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance(); String? p = prefs.getString('myPhone'); String? n = prefs.getString('myName'); if (p != null && p.isNotEmpty) { setState(() => customers.add({'name': n ?? '', 'phone': p})); } }
+  _startGps();_listenCaptainOrders(); }
+Set<String> _seenOrders = {};
+Future<void> _listenCaptainOrders() async { var prefs = await SharedPreferences.getInstance(); String? capPhone = prefs.getString('myCaptainPhone'); String? capName = prefs.getString('myCaptainName'); if (capPhone == null || capPhone.isEmpty) return; FirebaseFirestore.instance.collection('orders').where('status', isEqualTo: 'waiting').snapshots().listen((snap) { for (var doc in snap.docs) { if (_seenOrders.contains(doc.id)) continue; _seenOrders.add(doc.id); var d = doc.data(); if (d['customerPhone'] == capPhone) continue; if (!mounted) continue; showDialog(context: context, builder: (c) => AlertDialog(title: const Text('🛺 طلب جديد'), content: Text('من: ${d['from'] ?? d['items'] ?? ''}\nالى: ${d['to'] ?? ''}\nالاجرة: ${d['fare']} دينار\nرقم الزبون: ${d['customerPhone']}'), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('رفض')), ElevatedButton(onPressed: () { FirebaseFirestore.instance.collection('orders').doc(doc.id).update({'status': 'accepted', 'captainPhone': capPhone, 'captainName': capName ?? '', 'captainLat': customerPos?.latitude, 'captainLng': customerPos?.longitude}); Navigator.pop(c); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('قبلت الطلب ✅ اتصل بالزبون'))); }, child: const Text('قبول'))])); } }); }Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance(); String? p = prefs.getString('myPhone'); String? n = prefs.getString('myName'); if (p != null && p.isNotEmpty) { setState(() => customers.add({'name': n ?? '', 'phone': p})); } }
   Future<void> _setupPush() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
     await messaging.requestPermission();
