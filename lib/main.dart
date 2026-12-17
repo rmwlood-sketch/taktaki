@@ -271,7 +271,8 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
       'fare': fare,
       'customerPhone': customers.isEmpty ? '07800000000' : customers.last['phone'],
     };
-    setState(() => orders.add(order));
+ double? lat; double? lng; try { var pos = await Geolocator.getCurrentPosition(); lat = pos.latitude; lng = pos.longitude; } catch (_) {} order['lat'] = lat; order['lng'] = lng; order['type'] = 'توصيل'; order['status'] = 'waiting'; await FirebaseFirestore.instance.collection('orders').add({...order, 'createdAt': FieldValue.serverTimestamp()});   setState(() => orders.add(order));
+ setState(() => orders.add(order));
     showCaptainOrderView(order);
   }
 
