@@ -10,6 +10,29 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:http/http.dart' as http;
+
+const String oneSignalAppId = 'bd57fcf4-cc09-470e-8dfb-a4137c58b958';
+
+Future<void> sendPush(String externalId, String title, String body) async {
+  try {
+    var doc = await FirebaseFirestore.instance.collection('config').doc('onesignal').get();
+    String key = (doc.data()?['restKey'] ?? '').toString();
+    if (key.isEmpty || externalId.isEmpty) return;
+    await http.post(
+      Uri.parse('https://api.onesignal.com/notifications'),
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Key $key'},
+      body: jsonEncode({
+        'app_id': oneSignalAppId,
+        'include_aliases': {'external_id': [externalId]},
+        'target_channel': 'push',
+        'headings': {'en': title},
+        'contents': {'en': body},
+      }),
+    );
+  } catch (_) {}
+}
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -20,6 +43,12 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try { await Firebase.initializeApp(); } catch (_) {}
+  OneSignal.initialize(oneSignalAppId);
+  OneSignal.Notifications.requestPermission(true);  try {
+    var prefs = await SharedPreferences.getInstance();
+    String savedPhone = prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? '';
+    if (savedPhone.isNotEmpty) OneSignal.login(savedPhone);
+  } catch (_) {}
 
   const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
   const InitializationSettings initializationSettings = InitializationSettings(android: initializationSettingsAndroid);
