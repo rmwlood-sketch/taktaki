@@ -306,7 +306,7 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
       'fare': fare,
       'customerPhone': customers.isEmpty ? '07800000000' : customers.last['phone'],
     };
- double? lat; double? lng;lat = customerPos?.latitude; lng = customerPos?.longitude;  order['lat'] = lat; order['lng'] = lng; order['type'] = 'توصيل'; order['status'] = 'waiting';  FirebaseFirestore.instance.collection('orders').add({...order, 'createdAt': FieldValue.serverTimestamp()});  FirebaseFirestore.instance.collection('captains').get().then((snap) { for (var d in snap.docs) { String p = (d.data()['phone'] ?? '').toString(); if (p.isNotEmpty) sendPush(p, 'طلب جديد', 'اكو طلب جديد بسبع البور، افتح تكتكي'); } }); setState(() => orders.add(order));
+ double? lat; double? lng;lat = customerPos?.latitude; lng = customerPos?.longitude;  order['lat'] = lat; order['lng'] = lng; order['type'] = 'توصيل'; order['status'] = 'waiting';  FirebaseFirestore.instance.collection('orders').add({...order, 'createdAt': FieldValue.serverTimestamp()});  FirebaseFirestore.instance.collection('captains').get().then((snap) { for (var d in snap.docs) { String p = (d.data()['phone'] ?? '').toString(); if (p.isEmpty) p = d.id; if (p.isNotEmpty) sendPush(p, 'طلب جديد', 'اكو طلب جديد بسبع البور، افتح تكتكي'); } }); setState(() => orders.add(order));
  setState(() => orders.add(order));
     showCaptainOrderView(order);
   }
