@@ -728,9 +728,9 @@ PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, colo
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: OutlinedButton(onPressed: _registerCustomer, child: const Text('زبون'))),
+              Expanded(child: OutlinedButton(onPressed: _registerCustomer, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('زبون'))),
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _registerCaptain, child: const Text('كابتن'))),
+              Expanded(child: OutlinedButton(onPressed: _registerCaptain, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('كابتن'))),
               const SizedBox(width: 6),
               
             ],
@@ -740,7 +740,7 @@ PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, colo
             children: [
           
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: openMapPage, child: const Text('📍 تتبع طلبي'))),
+              Expanded(child: OutlinedButton(onPressed: openMapPage, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? Colors.blue : Colors.red)), child: const Text('📍 تتبع طلبي'))),
               const SizedBox(width: 6),
               
             ],
