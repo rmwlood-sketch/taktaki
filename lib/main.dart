@@ -106,7 +106,7 @@ Future<void> _listenCustomerOrders() async { var prefs = await SharedPreferences
 Future<void> _listenCaptainOrders() async { var prefs = await SharedPreferences.getInstance(); String? capPhone = prefs.getString('myCaptainPhone'); String? capName = prefs.getString('myCaptainName'); if (capPhone == null || capPhone.isEmpty) return; String? capPhoto = prefs.getString('myCaptainPhoto');FirebaseFirestore.instance.collection('orders').where('status', isEqualTo: 'waiting').snapshots().listen((snap) { for (var doc in snap.docs) { if (_seenOrders.contains(doc.id)) continue; _seenOrders.add(doc.id); var d = doc.data(); if (d['customerPhone'] == capPhone) continue; if (!mounted) continue; flutterLocalNotificationsPlugin.show(0, '🛺 طلب جديد', 'من: ${d['from'] ?? d['items'] ?? ''} الاجرة: ${d['fare']} دينار', const NotificationDetails(android: AndroidNotificationDetails('orders', 'طلبات', importance: Importance.max, priority: Priority.high, playSound: true, enableVibration: true))); showDialog(context: context, builder: (c) => AlertDialog(title: const Text('🛺 طلب جديد'), content: Text('من: ${d['from'] ?? d['items'] ?? ''}\nالى: ${d['to'] ?? ''}\nالاجرة: ${d['fare']} دينار\nرقم الزبون: ${d['customerPhone']}'), actions: [TextButton(onPressed: () => Navigator.pop(c),style: TextButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),  child: const Text('رفض')), ElevatedButton(onPressed: () { FirebaseFirestore.instance.collection('orders').doc(doc.id).update({'status': 'accepted', 'captainPhone': capPhone, 'captainName': capName ?? '', 'captainPhoto': capPhoto ?? '','captainLat': customerPos?.latitude, 'captainLng': customerPos?.longitude}); Navigator.pop(c); _showCaptainMap(d, doc.id); Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { FirebaseFirestore.instance.collection('orders').doc(doc.id).update({'captainLat': pos.latitude, 'captainLng': pos.longitude}); }); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('قبلت الطلب ✅ اتصل بالزبون'))); },style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),  child: const Text('قبول'))])); } }); }Future<void> _loadMe() async { var prefs = await SharedPreferences.getInstance(); String? p = prefs.getString('myPhone'); String? n = prefs.getString('myName'); if (p != null && p.isNotEmpty) { setState(() => customers.add({'name': n ?? '', 'phone': p})); } }
   Future<void> _setupPush() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission();
+    await messaging.requestPermission(); await messaging.subscribeToTopic('captains'); await messaging.subscribeToTopic('all'); 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (message.notification != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message.notification!.title ?? 'اشعار جديد')));
@@ -168,7 +168,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                     TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
                     TextField(controller: vNum, decoration: const InputDecoration(labelText: 'رقم المركبة')),
                     DropdownButton<String>(value: vType, isExpanded: true, items: const [DropdownMenuItem(value: 'تكتك', child: Text('تكتك 🛺')), DropdownMenuItem(value: 'دراجة', child: Text('دراجة 🏍️'))], onChanged: (v) => setD(() => vType = v!)),
-                    DropdownButton<String>(value: vColor, isExpanded: true, items: const [DropdownMenuItem(value: 'احمر', child: Text('احمر')), DropdownMenuItem(value: 'اسود', child: Text('اسود')), DropdownMenuItem(value: 'ابيض', child: Text('ابيض')), DropdownMenuItem(value: 'اصفر', child: Text('اصفر'))], onChanged: (v) => setD(() => vColor = v!)),ElevatedButton(onPressed: () async { var img = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 30, maxWidth: 300); if (img != null) { var bytes = await img.readAsBytes(); setD(() => capPhoto = base64Encode(bytes)); } }, child: Text(capPhoto.isEmpty ? '📷 اختار صورة الكابتن' : '✅ تم اختيار الصورة')),
+                    DropdownButton<String>(value: vColor, isExpanded: true, items: const [DropdownMenuItem(value: 'احمر', child: Text('احمر')), DropdownMenuItem(value: 'اسود', child: Text('اسود')), DropdownMenuItem(value: 'ابيض', child: Text('ابيض')), DropdownMenuItem(value: 'اصفر', child: Text('اصفر'))], onChanged: (v) => setD(() => vColor = v!)),ElevatedButton(onPressed: () async { var src = await showDialog<ImageSource>(context: context, builder: (d) => AlertDialog(title: Text('صورة الكابتن الحقيقية'), actions: [TextButton(onPressed: () => Navigator.pop(d, ImageSource.camera), child: Text('📷 كاميرا')), TextButton(onPressed: () => Navigator.pop(d, ImageSource.gallery), child: Text('🖼️ استوديو'))])); if (src == null) return; var img = await ImagePicker().pickImage(source: src, imageQuality: 30, maxWidth: 300); if (img != null) { var bytes = await img.readAsBytes(); setD(() => capPhoto = base64Encode(bytes)); } }, child: Text(capPhoto.isEmpty ? '📷 اختار صورة الكابتن' : '✅ تم اختيار الصورة')),
                   ],
                 ),
               ),
@@ -355,8 +355,8 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
 ),
                     children: [
                       TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
-                      MarkerLayer(markers: [
-                        Marker(point: myPos, width: 50, height: 50, child: const Icon(Icons.location_pin, color: Colors.blue, size: 40)),
+                      
+PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, color: Colors.blue)]),                        MarkerLayer(markers: [  Marker(point: myPos, width: 50, height: 50, child: const Icon(Icons.location_pin, color: Colors.blue, size: 40)),
                         Marker(point: capPos, width: 50, height: 50, child: const Text('🛺', style: TextStyle(fontSize: 36))),
                       ]),
                     ],
@@ -411,7 +411,7 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
                 Navigator.pop(c);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شكرا على تقييمك ⭐⭐⭐⭐⭐')));
               },
-              child: const Text(' ارسال التقييم'),
+              child:  Text(' ارسال التقييم'),
             ),
           ],
         );
@@ -728,7 +728,7 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
           ),
           const SizedBox(height: 16),
           
-          SizedBox(
+       if (false)    SizedBox(
             width: double.infinity,
             height: 60,
             child: ElevatedButton(
