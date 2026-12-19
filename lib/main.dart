@@ -242,9 +242,9 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
               onPressed: () {
                 if (shop.text.trim().isEmpty || phone.text.trim().isEmpty) return;
                 FirebaseFirestore.instance.collection('shops').doc(phone.text.trim()).set({'name': shop.text.trim(), 'phone': phone.text.trim(), 'approved': false, 'createdAt': FieldValue.serverTimestamp()}); sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيل المحل ✅ - هسه ضيف بضاعتك')));
+                ScaffoldMessenger.of(context).showSnackBar( SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))); /*))) /*(content: Text('تم تسجيل المحل ✅ - هسه ضيف بضاعتك')));
               },
-              child: const Text('تسجيل'),
+              */ }, child: const Text('تسجيل'),
             ),
           ],
         );
