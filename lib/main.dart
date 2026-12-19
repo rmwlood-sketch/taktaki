@@ -811,7 +811,7 @@ const SizedBox(height: 12), if (false)   Row(
     return Scaffold(
       appBar: AppBar(title: const Text('🛺 تكتكي - سبع البور'), backgroundColor: const Color(0xFF1A1A2E), foregroundColor: Colors.white),
       body: _buildHome(),
-      floatingActionButton: FloatingActionButton(onPressed: () => _askShopCount(), backgroundColor: Colors.orange, child: const Icon(Icons.add, color: Colors.white)),
+      //floatingActionButton: FloatingActionButton(onPressed: () => _askShopCount(), backgroundColor: Colors.orange, child: const Icon(Icons.add, color: Colors.white)),
     );
   }
 }
