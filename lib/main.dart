@@ -716,7 +716,7 @@ const SizedBox(height: 12), if (false)   Row(
             ],
           ),
           const SizedBox(height: 8),
-          ClipRRect(
+       if (false)    ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.network('https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800', height: 140, width: double.infinity, fit: BoxFit.cover),
           ),
