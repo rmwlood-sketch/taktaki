@@ -43,8 +43,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try { await Firebase.initializeApp(); } catch (_) {}
-  OneSignal.initialize(oneSignalAppId);
-  OneSignal.Notifications.requestPermission(true);  try {
+  OneSignal.initialize(oneSignalAppId); try { await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('taktaki', 'Taktaki', importance: Importance.max, playSound: true)); } catch (_) {} /*(oneSignalAppId);
+  */ OneSignal.Notifications.requestPermission(true);  try {
     var prefs = await SharedPreferences.getInstance();
     String savedPhone = prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? '';
     if (savedPhone.isNotEmpty) OneSignal.login(savedPhone);
