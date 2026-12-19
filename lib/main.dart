@@ -165,8 +165,8 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
      var prefs = await SharedPreferences.getInstance(); await prefs.setString('myPhone', phone.text.trim()); await prefs.setString('myName', name.text.trim());
                  FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                 setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
-                Navigator.pop(c);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
+                OneSignal.login(phone.text.trim()); Navigator.pop(c);
+                .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
               },
               child: const Text('تسجيل'),
             ),
