@@ -166,7 +166,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                  FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                 setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
                 OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
+                ScaffoldMessenger .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
               },
               child: const Text('تسجيل'),
             ),
