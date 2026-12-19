@@ -205,9 +205,9 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                 ElevatedButton(
                   onPressed: () async{
                     if (name.text.trim().isEmpty || phone.text.trim().isEmpty || vNum.text.trim().isEmpty) return;
-               var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
+               var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'approved': false, 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
-                    Navigator.pop(c);
+                    sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك ككابتن ✅')));
                   },
                   child: const Text('تسجيل'),
@@ -241,7 +241,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
             ElevatedButton(
               onPressed: () {
                 if (shop.text.trim().isEmpty || phone.text.trim().isEmpty) return;
-                Navigator.pop(c);
+                FirebaseFirestore.instance.collection('shops').doc(phone.text.trim()).set({'name': shop.text.trim(), 'phone': phone.text.trim(), 'approved': false, 'createdAt': FieldValue.serverTimestamp()}); sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيل المحل ✅ - هسه ضيف بضاعتك')));
               },
               child: const Text('تسجيل'),
