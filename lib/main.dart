@@ -731,9 +731,9 @@ const SizedBox(height: 12), if (false)   Row(
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: OutlinedButton(onPressed: _registerCustomer, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('زبون'))),
+              Expanded(child: OutlinedButton(onPressed: _registerCustomer, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('👤 تسجيل زبون'))),
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _registerCaptain, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('كابتن'))),
+              Expanded(child: OutlinedButton(onPressed: _registerCaptain, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('🛺 تسجيل كابتن'))),
               const SizedBox(width: 6),
               
             ],
@@ -743,7 +743,7 @@ const SizedBox(height: 12), if (false)   Row(
             children: [
           
               const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: openMapPage, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? Colors.blue : Colors.red)), child: const Text('📍 تتبع طلبي'))),
+              Expanded(child: OutlinedButton(onPressed:_showWalletPage , style: OutlinedButton.styleFrom(foregroundColor: Colors.black, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? Colors.blue : Colors.white)), child: const Text('💰 محفظة الكابتن'))),
               const SizedBox(width: 6),
               
             ],
