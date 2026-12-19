@@ -723,9 +723,9 @@ const SizedBox(height: 12), if (false)   Row(
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () => _orderTaktak(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.white)))),
+              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.amber), onPressed: () => _orderTaktak(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.black)))),
               const SizedBox(width: 8),
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () => _showSectionPage('بقالة وخضرة'), child: const Text('🛒 تسوق الآن', style: TextStyle(color: Colors.white)))),
+              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => _openMapPage(), child: const Text('📍 تتبع طلبي', style: TextStyle(color: Colors.white)))),
             ],
           ),
           const SizedBox(height: 8),
