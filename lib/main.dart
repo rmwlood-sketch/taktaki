@@ -24,7 +24,7 @@ Future<void> sendPush(String externalId, String title, String body) async {
       Uri.parse('https://api.onesignal.com/notifications'),
       headers: {'Content-Type': 'application/json', 'Authorization': 'Key $key'},
       body: jsonEncode({
-        'app_id': oneSignalAppId,
+        'priority': 10, 'android_visibility': 1, 'app_id': oneSignalAppId,
         'include_aliases': {'external_id': [externalId]},
         'target_channel': 'push',
         'headings': {'en': title},
