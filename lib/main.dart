@@ -58,8 +58,8 @@ try {  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 }
 
 class Product {
-  String name; String price; String image; String video; String shop;
-  Product({required this.name, required this.price, required this.image, required this.video, required this.shop});
+  String name; String price; String image; String video; String shop; String quantity; String category;
+  Product({required this.name, required this.price, required this.image, required this.video, required this.shop, this.quantity = '', this.category = ''});
 }
 
 class CaptainInfo {
@@ -74,8 +74,8 @@ class TaktakiApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'تكتكي - سبع البور',
-      theme: ThemeData(primarySwatch: Colors.orange, fontFamily: 'Cairo'),
-      home: const HomePage(),
+      theme: ThemeData(primarySwatch: Colors.orange, fontFamily: 'Cairo', inputDecorationTheme: InputDecorationTheme(focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.blue, width: 2)), border: OutlineInputBorder())), /*())'),
+      */ home: const HomePage(),
     );
   }
 }
