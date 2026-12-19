@@ -208,9 +208,9 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'approved': false, 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
                     sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك ككابتن ✅')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) /*(content: Text('تم تسجيلك ككابتن ✅')));
                   },
-                  child: const Text('تسجيل'),
+                  */ }, child: const Text('تسجيل'),
                 ),
               ],
             );
