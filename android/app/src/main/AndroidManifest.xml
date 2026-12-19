@@ -6,6 +6,7 @@
 
     <application
         android:label="تكتكي"
+        android:icon="@drawable/ic_launcher"
         android:name="${applicationName}">
         <activity
             android:name=".MainActivity"
