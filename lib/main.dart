@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 const String oneSignalAppId = 'bd57fcf4-cc09-470e-8dfb-a4137c58b958';
 
 Future<void> sendPush(String externalId, String title, String body) async {
@@ -840,10 +841,22 @@ Future<void> showOrderSoundOld() async {
   );
 }
 final Set<String> _acceptedSounded = {};
-Future<void> showOrderSound() async {
+Future<void> showOrderSoundvip() async {
   for (int i = 0; i < 3; i++) {
     SystemSound.play(SystemSoundType.alert);
     HapticFeedback.heavyImpact();
     await Future.delayed(const Duration(milliseconds: 700));
+  }
+}
+Future<void> showOrderSound() async {
+  try {
+    final player = AudioPlayer();
+    await player.setVolume(1.0);
+    await player.play(UrlSource(
+        'https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg'));
+  } catch (_) {}
+  for (int i = 0; i < 3; i++) {
+    HapticFeedback.heavyImpact();
+    await Future.delayed(const Duration(milliseconds: 400));
   }
 }
