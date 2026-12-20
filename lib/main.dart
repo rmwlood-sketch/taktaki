@@ -12,7 +12,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:flutter/services.dart';
 const String oneSignalAppId = 'bd57fcf4-cc09-470e-8dfb-a4137c58b958';
 
 Future<void> sendPush(String externalId, String title, String body) async {
@@ -815,7 +815,7 @@ const SizedBox(height: 12), if (false)   Row(
     );
   }
 }
-Future<void> showOrderSound() async {
+Future<void> showOrderSoundOld() async {
   final plugin = FlutterLocalNotificationsPlugin();
   const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
   await plugin.initialize(
@@ -840,3 +840,10 @@ Future<void> showOrderSound() async {
   );
 }
 final Set<String> _acceptedSounded = {};
+Future<void> showOrderSound() async {
+  for (int i = 0; i < 3; i++) {
+    SystemSound.play(SystemSoundType.alert);
+    HapticFeedback.heavyImpact();
+    await Future.delayed(const Duration(milliseconds: 700));
+  }
+}
