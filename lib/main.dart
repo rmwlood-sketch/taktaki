@@ -823,14 +823,14 @@ Future<void> showOrderSound() async {
   );
   await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
   const androidDetails = AndroidNotificationDetails(
-    'orders_channel_v2',
+    'orders_channel_v3',
     'طلبات جديدة',
     channelDescription: 'صوت وصول طلب جديد للكابتن',
     importance: Importance.max,
     priority: Priority.high,
     playSound: true,
     enableVibration: true,
-    fullScreenIntent: true,
+  
   );
   await plugin.show(
     999,
