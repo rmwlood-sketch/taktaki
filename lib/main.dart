@@ -208,9 +208,9 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'approved': false, 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
                     sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) /*(content: Text('تم تسجيلك ككابتن ✅')));
-                  },
-                  */ }, child: const Text('تسجيل'),
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) );
+                
+                 }, child: const Text('تسجيل'),
                 ),
               ],
             );
@@ -242,9 +242,9 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
               onPressed: () {
                 if (shop.text.trim().isEmpty || phone.text.trim().isEmpty) return;
                 FirebaseFirestore.instance.collection('shops').doc(phone.text.trim()).set({'name': shop.text.trim(), 'phone': phone.text.trim(), 'approved': false, 'createdAt': FieldValue.serverTimestamp()}); sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                ScaffoldMessenger.of(context).showSnackBar( SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))); /*))) /*(content: Text('تم تسجيل المحل ✅ - هسه ضيف بضاعتك')));
+                ScaffoldMessenger.of(context).showSnackBar( SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))); 
               },
-              */ }, child: const Text('تسجيل'),
+           child: const Text('تسجيل'),
             ),
           ],
         );
