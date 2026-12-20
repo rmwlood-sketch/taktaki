@@ -23,6 +23,7 @@ dependencies:
   shared_preferences: ^2.3.2   
   onesignal_flutter: ^5.2.6
   http: ^1.2.2 
+  audioplayers: ^6.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -30,3 +31,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/order.mp3
