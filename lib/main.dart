@@ -821,6 +821,7 @@ Future<void> showOrderSound() async {
   await plugin.initialize(
     const InitializationSettings(android: androidInit),
   );
+  await plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
   const androidDetails = AndroidNotificationDetails(
     'orders_channel_v2',
     'طلبات جديدة',
