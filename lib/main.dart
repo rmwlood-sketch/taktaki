@@ -86,7 +86,8 @@ class HomePage extends StatefulWidget {
   @override
   State<HomePage> createState() => _HomePageState();
 }
-class _HomePageState extends State<HomePage> {
+final sections = _HomePageState().sections;
+final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
   String adminPassword = 'شيبان القيسي';
   String adminPhone = '07819809464';
   double walletBalance = 0;
