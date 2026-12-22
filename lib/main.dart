@@ -653,10 +653,7 @@ PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, colo
               Expanded(
                 child: list.isEmpty
                     ? const Center(child: Text('ماكو بضاعة بعد بهذا القسم\nصاحب المحل يضيفها من زر اضف بضاعتك', textAlign: TextAlign.center))
-                    : ListView.builder(
-                        itemCount: list.length,
-                        itemBuilder: (c, i) {
-                          return Card(child: ListTile(title: Text(list[i].name), subtitle: Text('السعر: ${list[i].price} دينار - المحل: ${list[i].shop}'), trailing: const Text('🎥 📸')));
+                    : GridView.builder(padding: const EdgeInsets.all(10), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.75), itemCount: list.length, itemBuilder: (c, i) { return Card(child: Column(children: [Expanded(child: list[i].image.isEmpty ? const Icon(Icons.image, size: 60) : (list[i].image.startsWith('http') ? Image.network(list[i].image, fit: BoxFit.cover, width: double.infinity) : Image.file(File(list[i].image), fit: BoxFit.cover, width: double.infinity))), Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.bold)), Text('${list[i].price} دينار'), ElevatedButton(onPressed: () {}, child: const Text('+ اضافة'))])); 
                         },
                       ),
               ),
