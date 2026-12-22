@@ -15,24 +15,33 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 const String oneSignalAppId = 'bd57fcf4-cc09-470e-8dfb-a4137c58b958';
-
 Future<void> sendPush(String externalId, String title, String body) async {
   try {
     var doc = await FirebaseFirestore.instance.collection('config').doc('onesignal').get();
-    String key = (doc.data()?['restKey'] ?? '').toString();
-    if (key.isEmpty || externalId.isEmpty) return;
-    await http.post(
+    String key = (doc.data()?['restKey'] ?? '').toString().trim();
+    if (key.isEmpty || externalId.isEmpty) {
+      await FirebaseFirestore.instance.collection('push_debug').add({'to': externalId, 'title': title, 'result': 'empty_key_or_id', 'keyLen': key.length, 'at': FieldValue.serverTimestamp()});
+      return;
+    }
+    var res = await http.post(
       Uri.parse('https://api.onesignal.com/notifications'),
       headers: {'Content-Type': 'application/json', 'Authorization': 'Key $key'},
       body: jsonEncode({
-        'priority': 10, 'android_visibility': 1, 'app_id': oneSignalAppId,
+        'priority': 10,
+        'android_visibility': 1,
+        'app_id': oneSignalAppId,
         'include_aliases': {'external_id': [externalId]},
         'target_channel': 'push',
         'headings': {'en': title},
         'contents': {'en': body},
       }),
     );
-  } catch (_) {}
+    await FirebaseFirestore.instance.collection('push_debug').add({'to': externalId, 'title': title, 'status': res.statusCode, 'result': res.body, 'at': FieldValue.serverTimestamp()});
+  } catch (e) {
+    try {
+      await FirebaseFirestore.instance.collection('push_debug').add({'to': externalId, 'title': title, 'result': 'error: $e', 'at': FieldValue.serverTimestamp()});
+    } catch (_) {}
+  }
 }
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
