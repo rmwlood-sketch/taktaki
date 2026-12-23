@@ -56,8 +56,8 @@ void main() async {
   OneSignal.initialize(oneSignalAppId); try { await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('taktaki', 'Taktaki', importance: Importance.max, playSound: true)); } catch (_) {} /*(oneSignalAppId);
   */ OneSignal.Notifications.requestPermission(true);  try {
     var prefs = await SharedPreferences.getInstance();
-    String savedPhone = prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? '';
-    if (savedPhone.isNotEmpty) OneSignal.login(savedPhone);
+    String savedPhone = prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? prefs.getString('capPhone') ?? prefs.getString('custPhone') ?? '';
+if (savedPhone.isEmpty) savedPhone = prefs.getString('custPhone') ?? ''; if (savedPhone.isEmpty) savedPhone = prefs.getString('capPhone') ?? '';     if (savedPhone.isNotEmpty) OneSignal.login(savedPhone);
   } catch (_) {}
 
   const AndroidInitializationSettings initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -218,7 +218,7 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
                     if (name.text.trim().isEmpty || phone.text.trim().isEmpty || vNum.text.trim().isEmpty) return;
                var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto , 'approved': false, 'rating': 5.0, 'createdAt': FieldValue.serverTimestamp()});
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
-                    sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
+                    capName = name.text.trim(); capPhone = phone.text.trim(); saveData(); sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) );
                 
                  }, child: const Text('تسجيل'),
