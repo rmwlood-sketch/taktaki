@@ -135,7 +135,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
     {'name': 'قسم المولات والأسواق', 'image': 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400'},
   ];
 
-  @override
+void saveData(){} String capName = ''; String capPhone = '';   @override
   void initState() {
     super.initState();
  _loadMe();
