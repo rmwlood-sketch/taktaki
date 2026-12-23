@@ -109,7 +109,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
   List<Product> products = [];
   List<Map<String, String>> myChats = [];
   LatLng? customerPos;
-  LatLng? captainPos;
+  LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;
   String selectedSection = '';
 
   
