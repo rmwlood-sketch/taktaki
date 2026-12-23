@@ -109,7 +109,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
   List<Product> products = [];
   List<Map<String, String>> myChats = [];
   LatLng? customerPos;
-  LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;
+  LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;List<LatLng> routePts = []; LatLng? lastRoutePos; bool routeLoading = false; Future<void> fetchRoute(LatLng from, LatLng to) async { if (routeLoading) return; if (lastRoutePos != null && Geolocator.distanceBetween(from.latitude, from.longitude, lastRoutePos!.latitude, lastRoutePos!.longitude) < 30) return; routeLoading = true; lastRoutePos = from; try { var u = Uri.parse('https://router.project-osrm.org/route/v1/driving/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson'); var r = await http.get(u).timeout(Duration(seconds: 6)); if (r.statusCode == 200) { var j = jsonDecode(r.body); var coords = j['routes'][0]['geometry']['coordinates'] as List; var pts = coords.map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())).toList(); if (mounted && pts.length > 1) setState(() { routePts = pts; }); } } catch (e) {} routeLoading = false; }
   String selectedSection = '';
 
   
