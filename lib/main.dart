@@ -395,9 +395,9 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
   initialZoom: 15.0,
 ),
                     children: [
-                      TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
+                      /*TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),
                       
-PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, color: Colors.blue)]),                        MarkerLayer(markers: [  Marker(point: myPos, width: 50, height: 50, child: const Icon(Icons.location_pin, color: Colors.blue, size: 40)),
+*/ TileLayer(urlTemplate: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.taktaki'),PolylineLayer(polylines: [Polyline(points: [myPos, capPos], strokeWidth: 5, color: Colors.blue)]),                        MarkerLayer(markers: [  Marker(point: myPos, width: 50, height: 50, child: const Icon(Icons.location_pin, color: Colors.blue, size: 40)),
                         Marker(point: capPos, width: 50, height: 50, child: const Text('🛺', style: TextStyle(fontSize: 36))),
                       ]),
                     ],
