@@ -161,17 +161,17 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
     showDialog(
       context: context,
       builder: (c) {
-        return AlertDialog(
-          title: const Text('تسجيل زبون جديد'),
+        return AlertDialog(backgroundColor: const Color(0xFF0A1F44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Text('تسجيل زبون جديد', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
-              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+              TextField(controller: name, style: const TextStyle(color: Colors.white),decoration: const InputDecoration(labelText: 'الاسم', labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
+              TextField(controller: phone, style: const TextStyle(color: Colors.white), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف', labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
             ],
           ),
-          actions: [
-            ElevatedButton(
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء', style: TextStyle(color: Colors.white))),
+            ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               onPressed: () async{
                 if (name.text.trim().isEmpty || phone.text.trim().isEmpty) return;
      var prefs = await SharedPreferences.getInstance(); await prefs.setString('myPhone', phone.text.trim()); await prefs.setString('myName', name.text.trim());
