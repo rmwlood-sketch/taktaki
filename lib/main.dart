@@ -162,12 +162,12 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
       context: context,
       builder: (c) {
         return AlertDialog(backgroundColor: const Color(0xFF0A1F44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('تسجيل زبون جديد', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          title: const Text('تسجيل زبون جديد',  textAlign: TextAlign.center,style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 28)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: name, style: const TextStyle(color: Colors.white),decoration: const InputDecoration(labelText: 'الاسم', labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
-              TextField(controller: phone, style: const TextStyle(color: Colors.white), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف', labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
+              TextField(controller: name, style: const TextStyle(color: Colors.white),decoration: const InputDecoration(labelText: 'الاسم',  prefixIcon: Icon(Icons.person, color: Colors.amber), hintText: 'أدخل الاسم الكامل', hintStyle: TextStyle(color: Colors.white54),labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
+              TextField(controller: phone, style: const TextStyle(color: Colors.white), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف', prefixIcon: Icon(Icons.phone, color: Colors.amber), hintText: '07xxxxxxxxx', hintStyle: TextStyle(color: Colors.white54), labelStyle: TextStyle(color: Colors.amber), filled: true, fillColor: Color(0xFF14305E), border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))))),
             ],
           ),
           actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء', style: TextStyle(color: Colors.white))),
