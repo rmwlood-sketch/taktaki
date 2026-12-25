@@ -199,13 +199,13 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
       builder: (c) {
         return StatefulBuilder(
           builder: (c2, setD) {
-            return AlertDialog(
-              title: const Text('تسجيل كابتن جديد'),
+            return AlertDialog(backgroundColor: const Color(0xFF0A1F44), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text('تسجيل كابتن جديد', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الكابتن')),
+                    TextField(controller: name,style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'اسم الكابتن')),
                     TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
                     TextField(controller: vNum, decoration: const InputDecoration(labelText: 'رقم المركبة')),
                     DropdownButton<String>(value: vType, isExpanded: true, items: const [DropdownMenuItem(value: 'تكتك', child: Text('تكتك 🛺')), DropdownMenuItem(value: 'دراجة', child: Text('دراجة 🏍️'))], onChanged: (v) => setD(() => vType = v!)),
