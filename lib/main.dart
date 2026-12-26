@@ -56,7 +56,7 @@ void main() async {
   OneSignal.initialize(oneSignalAppId); try { await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('taktaki', 'Taktaki', importance: Importance.max, playSound: true)); } catch (_) {} /*(oneSignalAppId);
   */ OneSignal.Notifications.requestPermission(true);  try {
     var prefs = await SharedPreferences.getInstance();
-    String savedPhone = prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? prefs.getString('capPhone') ?? prefs.getString('custPhone') ?? '';
+    String savedPhone = prefs.getString('myCaptainPhone') ?? prefs.getString('phone') ?? prefs.getString('myPhone') ?? prefs.getString('userPhone') ?? prefs.getString('customerPhone') ?? prefs.getString('captainPhone') ?? prefs.getString('phoneNumber') ?? prefs.getString('capPhone') ?? prefs.getString('custPhone') ?? '';
 if (savedPhone.isEmpty) savedPhone = prefs.getString('custPhone') ?? ''; if (savedPhone.isEmpty) savedPhone = prefs.getString('capPhone') ?? '';     if (savedPhone.isNotEmpty) OneSignal.login(savedPhone);
   } catch (_) {}
 
