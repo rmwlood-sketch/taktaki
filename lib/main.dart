@@ -731,54 +731,19 @@ const SizedBox(height: 12), if (false)   Row(
             child: Image.network('https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800', height: 140, width: double.infinity, fit: BoxFit.cover),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.amber), onPressed: () => _orderTaktak(), child: const Text('🛺 اطلب تكتك', style: TextStyle(color: Colors.black)))),
-              const SizedBox(width: 8),
-              Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => openMapPage(), child: const Text('📍 تتبع طلبي', style: TextStyle(color: Colors.white)))),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: OutlinedButton(onPressed: _registerCustomer, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('👤 تسجيل زبون'))),
-              const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _registerCaptain, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? const Color(0xFF001F4D) : Colors.blue)), child: const Text('🛺 تسجيل كابتن'))),
-              const SizedBox(width: 6),
-              
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-          
-              const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed:_showWalletPage , style: OutlinedButton.styleFrom(foregroundColor: Colors.black, side: BorderSide.none).copyWith(backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.pressed) ? Colors.blue : Colors.white)), child: const Text('💰 محفظة الكابتن'))),
-              const SizedBox(width: 6),
-              
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: OutlinedButton(onPressed: _showCaptainCard, child: const Text('🧔 بطاقة الكابتن'))),
-              const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: () async { final uri = Uri.parse('tel:$adminPhone'); try { await launchUrl(uri); } catch (_) {} }, child: const Text('📞 اتصل بالادارة'))),
-              const SizedBox(width: 6),
-              Expanded(child: OutlinedButton(onPressed: _showAdminPanel, child: const Text('👑 الادارة'))),
-            ],
-          ),
-          const SizedBox(height: 16),
-          
-       if (false)    SizedBox(
-            width: double.infinity,
-            height: 60,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A1A2E), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-              onPressed: _showMarketPage,
-              child: const Text('🛒 سوق سبع البور الكبير', style: TextStyle(color: Colors.amber, fontSize: 20, fontWeight: FontWeight.bold)),
-            ),
-          ),
+          SizedBox(width:double.infinity,height:54,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.deepOrange,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_showMarketPage,child:const Text('🛒 تسوق الآن',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),
+const SizedBox(height:8),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.amber,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_orderTaktak,child:const Text('🛺 اطلب تكتك',style:TextStyle(color:Colors.black,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:openMapPage,child:const Text('📍 تتبع طلبي',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+const SizedBox(height:8),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.blue,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_registerCustomer,child:const Text('👤 تسجيل زبون',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.blue,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_registerCaptain,child:const Text('🛺 تسجيل كابتن',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+const SizedBox(height:8),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.green,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_showWalletPage,child:const Text('👛 محفظة الكابتن',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.orange,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_showCaptainCard,child:const Text('🪪 بطاقة الكابتن',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+const SizedBox(height:8),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF8B0000),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_showAdminPanel,child:const Text('⚙️ الإدارة',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.teal,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()=>launchUrl(Uri.parse('tel:$adminPhone')),child:const Text('📞 اتصل بنا',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
+const SizedBox(height:8),
+SizedBox(width:double.infinity,height:54,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.purple,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()=>showDialog(context:context,builder:(c)=>AlertDialog(content:const Text('دليل منطقتي قريبا'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('تمام'))])),child:const Text('📍 دليل منطقتي',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),
+const SizedBox(height:8),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()=>launchUrl(Uri.parse('tel:122')),child:const Text('➕ إسعاف',style:TextStyle(color:Colors.red,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF0A2A6B),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()=>launchUrl(Uri.parse('tel:104')),child:const Text('🛡️ نجدة',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.deepOrange,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:()=>launchUrl(Uri.parse('tel:115')),child:const Text('🔥 إطفائية',style:TextStyle(color:Colors.white,fontWeight:FontWeight.bold))))]),
         ],
       ),
     );    
