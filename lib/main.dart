@@ -688,7 +688,7 @@ FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(),
                 padding: const EdgeInsets.all(10),
                 child: Row(
                   children: [
-                    Expanded(child: ElevatedButton(onPressed: () => _addProduct(sectionName), child: const Text('➕ اضف بضاعتك'))),
+Expanded(child: ElevatedButton(onPressed: () => _checkShopThenAdd(sectionName), child: const Text('➕ اضف بضاعتك'))),
                     const SizedBox(width: 8),
                     Expanded(child: ElevatedButton(onPressed: () => showChatPage(sectionName), child: const Text('💬 راسل المحل'))),
                   ],
