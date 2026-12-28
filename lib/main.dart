@@ -414,12 +414,12 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
                       const Text('🛺 الكابتن قريب منك - يتحرك وياك لحظة بلحظة', style: TextStyle(fontSize: 13)),
                       const SizedBox(height: 8),
                       Row(
-                        children: [
-                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () => Navigator.pop(c), child: const Text('❌ رفض', style: TextStyle(color: Colors.white, fontSize: 13)))),
-                          const SizedBox(width: 6),
-                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green), onPressed: () { Navigator.pop(c); sendOrderToCaptain(true); }, child: const Text('✅ قبول', style: TextStyle(color: Colors.white, fontSize: 13)))),
-                          const SizedBox(width: 6),
-                          Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () { Navigator.pop(c); showRatingDialog('كابتن احمد'); }, child: const Text('⚠️ شكوى', style: TextStyle(color: Colors.white, fontSize: 13)))),
+  children: [
+    Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.grey), onPressed: () => Navigator.pop(c), child: const Text('اغلاق', style: TextStyle(color: Colors.white, fontSize: 13)))),
+    const SizedBox(width: 6),
+    Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), onPressed: () { Navigator.pop(c); showRatingDialog('الكابتن'); }, child: const Text('⚠️ شكوى', style: TextStyle(color: Colors.white, fontSize: 13)))),
+  ],
+),
                         ],
                       ),
                     ],
