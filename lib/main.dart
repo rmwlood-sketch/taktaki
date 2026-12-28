@@ -716,6 +716,7 @@ return;
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+       ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network('https://raw.githubusercontent.com/rmwlood-sketch/taktaki/main/Meta_AI_banner_taktaki_20261228_185210.jpg', height: 180, width: double.infinity, fit: BoxFit.cover)), if (false) 
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: const Color(0xFF1A1A2E), borderRadius: BorderRadius.circular(16)),
