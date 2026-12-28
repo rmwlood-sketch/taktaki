@@ -424,9 +424,9 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
                       ),),
                     ],
                   ),
-                ),
-              ],
-            ),
+                
+              
+            
           );
         },
       ),
