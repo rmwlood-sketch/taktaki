@@ -68,8 +68,8 @@ try {  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 }
 
 class Product {
-  String name; String price; String image; String video; String shop; String quantity; String category;
-  Product({required this.name, required this.price, required this.image, required this.video, required this.shop, this.quantity = '', this.category = ''});
+String name; String price; String image; String video; String shop; String quantity; String category; String variant;
+Product({required this.name, required this.price, required this.image, required this.video, required this.shop, this.quantity = '', this.category = '', this.variant = ''});
 }
 
 class CaptainInfo {
@@ -600,7 +600,11 @@ return;
 
   Future<void> _addProduct(String shopName) async {
     TextEditingController name = TextEditingController();
-    TextEditingController price = TextEditingController();
+    TextEditingController price = 
+      TextEditingController();
+    TextEditingController variant = TextEditingController();
+TextEditingController qty = TextEditingController();
+String vLabel = shopName.contains('صيدل') ? 'الجرعة' : shopName.contains('بقال') || shopName.contains('خضار') || shopName.contains('لحوم') ? 'الوزن بالكيلو' : shopName.contains('ملابس') || shopName.contains('احذية') || shopName.contains('أحذية') ? 'المقاس' : 'العدد / النوع';
     String img = '';
     String vid = '';
     showDialog(
@@ -616,9 +620,11 @@ return;
                   children: [
                     TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم البضاعة')),
                     TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر - من يمك انت')),
+                    TextField(controller: variant, decoration: InputDecoration(labelText: vLabel)),
+TextField(controller: qty, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الكمية الموجودة')),
                     const SizedBox(height: 10),
                     Text(img.isEmpty ? '⚠️ لازم صورة للبضاعة' : '✅ تم اختيار صورة'),
-                    ElevatedButton(onPressed: () async { final XFile? f = await ImagePicker().pickImage(source: ImageSource.gallery); if (f != null) setD(() => img = f.path); }, child: const Text('📸 اختار صورة')),
+        ElevatedButton(onPressed: () async { final XFile? f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 400, imageQuality: 60); if (f != null) { var bytes = await f.readAsBytes(); setD(() => img = base64Encode(bytes)); } }, child: const Text('📸 اختار صورة')),            
                     const SizedBox(height: 8),
                     Text(vid.isEmpty ? '⚠️ لازم فيديو للبضاعة' : '✅ تم اختيار فيديو'),
                     ElevatedButton(onPressed: () async { final XFile? f = await ImagePicker().pickVideo(source: ImageSource.gallery); if (f != null) setD(() => vid = f.path); }, child: const Text('🎥 اختار فيديو')),
@@ -629,11 +635,12 @@ return;
                 ElevatedButton(
                   onPressed: () {
                     if (name.text.trim().isEmpty || price.text.trim().isEmpty) return;
-                    if (img.isEmpty || vid.isEmpty) {
+   if (img.isEmpty ) {                  
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم صورة + فيديو للبضاعة')));
                       return;
                     }
-                    setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: shopName)));
+                    setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: shopName, quantity: qty.text.trim(), variant: variant.text.trim())));
+FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(), 'price': price.text.trim(), 'image': img, 'video': '', 'shop': shopName, 'quantity': qty.text.trim(), 'variant': variant.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                     Navigator.pop(c);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم اضافة البضاعة ✅')));
                   },
