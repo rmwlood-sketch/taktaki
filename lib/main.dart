@@ -783,6 +783,28 @@ void _showGuidePage() {
       ),
     );
   }
+  Widget guideSection(String title) {
+  return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SizedBox(height: 20),
+    Text(title, style: const TextStyle(color: Colors.amber, fontSize: 24, fontWeight: FontWeight.bold)),
+    const SizedBox(height: 8),
+    StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('guide').where('section', isEqualTo: title).snapshots(),
+      builder: (c, snap) {
+        if (!snap.hasData || snap.data!.docs.isEmpty) {
+          return const Text('ماكو أماكن بعد', style: TextStyle(color: Colors.white70));
+        }
+        return Column(children: snap.data!.docs.map((d) {
+          var m = d.data() as Map<String, dynamic>;
+          String phone = (m['phone'] ?? '').toString();
+          String note = (m['note'] ?? '').toString();
+          if (phone.isNotEmpty) note = note.isEmpty ? phone : '$phone - $note';
+          return guideRow((m['name'] ?? '').toString(), (m['type'] ?? '').toString(), note);
+        }).toList());
+      },
+    ),
+  ]);
+  }
   Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
     backgroundColor: const Color(0xFF0A1F44),
     appBar: AppBar(title: const Text('دليل منطقتي'), backgroundColor: const Color(0xFF1A1A2E), foregroundColor: Colors.white),
@@ -792,7 +814,16 @@ void _showGuidePage() {
       guideRow('مستشفى سبع البور', 'مستشفى', ''),
       guideRow('مركز صحي سبع البور', 'مركز صحي', ''),
       guideRow('المستوصف', 'مستوصف', ''),
-      guideRow('صيدلية غصن الصحة', 'صيدلية', '07888232777 - 2 ظهرا الى 12 ليلا'),
+      guideRow('صيدلية غصن الصحة',
+               'صيدلية', '07888232777 - 2 ظهرا الى 12 ليلا'),
+      guideSection('المدارس'),
+guideSection('المعاهد والروضات'),
+guideSection('الدوائر'),
+guideSection('الحرفيين'),
+guideSection('تصليح سيارات'),
+guideSection('محطات وقود وغاز'),
+guideSection('مساجد وحسينيات'),
+guideSection('ملاعب وقاعات'),
     ]),
   )));
 }
