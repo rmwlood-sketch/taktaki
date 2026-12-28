@@ -760,7 +760,7 @@ Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backg
 const SizedBox(height:8),
 Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF8B0000),shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showAdminPanel,child:const Text('⚙️ الإدارة',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.teal,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>launchUrl(Uri.parse('tel:$adminPhone')),child:const Text('📞 اتصل بنا',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold))))]),
 const SizedBox(height:8),
-SizedBox(width:double.infinity,height:60,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFFC400),shadowColor:Colors.amber,elevation:12,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>showDialog(context:context,builder:(c)=>AlertDialog(content:const Text('دليل منطقتي قريبا'),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('تمام'))])),child:const Text('📍 دليل منطقتي',style:TextStyle(color:Colors.black,fontSize:24,fontWeight:FontWeight.bold)))),
+SizedBox(width:double.infinity,height:60,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFFFFC400),shadowColor:Colors.amber,elevation:12,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showGuidePage,child:const Text('📍 دليل منطقتي',style:TextStyle(color:Colors.black,fontSize:24,fontWeight:FontWeight.bold)))),
 const SizedBox(height:8),
 Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.white,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>launchUrl(Uri.parse('tel:122')),child:const Text('➕ إسعاف',style:TextStyle(color:Colors.red,fontSize:20,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF0A2A6B),shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>launchUrl(Uri.parse('tel:104')),child:const Text('🛡️ نجدة',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.deepOrange,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>launchUrl(Uri.parse('tel:115')),child:const Text('🔥 إطفائية',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold))))]),/*SizedBox(width:double.infinity,height:54,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.deepOrange,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30))),onPressed:_showMarketPage,child:const Text('🛒 تسوق الآن',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),
 const SizedBox(height:8),*/
@@ -769,6 +769,33 @@ const SizedBox(height:8),*/
       ),
     );    
   }
+void _showGuidePage() {
+  Widget guideRow(String name, String type, String note) {
+    return Card(
+      color: const Color(0xFF14305E),
+      child: ListTile(
+        title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        subtitle: Text(note.isEmpty ? type : '$type\n$note', style: const TextStyle(color: Colors.amber)),
+        trailing: ElevatedButton(
+          onPressed: () => launchUrl(Uri.parse('https://www.google.com/maps/search/?api=1&query=' + Uri.encodeComponent('$name سبع البور'))),
+          child: const Text('خريطة'),
+        ),
+      ),
+    );
+  }
+  Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+    backgroundColor: const Color(0xFF0A1F44),
+    appBar: AppBar(title: const Text('دليل منطقتي'), backgroundColor: const Color(0xFF1A1A2E), foregroundColor: Colors.white),
+    body: ListView(padding: const EdgeInsets.all(12), children: [
+      const Text('الصحة', style: TextStyle(color: Colors.amber, fontSize: 24, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      guideRow('مستشفى سبع البور', 'مستشفى', ''),
+      guideRow('مركز صحي سبع البور', 'مركز صحي', ''),
+      guideRow('المستوصف', 'مستوصف', ''),
+      guideRow('صيدلية غصن الصحة', 'صيدلية', '07888232777 - 2 ظهرا الى 12 ليلا'),
+    ]),
+  )));
+}
   
   void _showMarketPage() {
     Navigator.push(
