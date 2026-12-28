@@ -234,7 +234,31 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
     );
   }
 
-  void _registerShopOwner(String sectionName) {
+Future<void> _checkShopThenAdd(String sectionName) async {
+  var prefs = await SharedPreferences.getInstance();
+  String? phone = prefs.getString('myShopPhone');
+  String? mySection = prefs.getString('myShopSection');
+  if (phone == null || phone.isEmpty) {
+    _registerShopOwner(sectionName);
+    return;
+  }
+  if (mySection != sectionName) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: Colors.red, duration: const Duration(seconds: 6), content: Text('انت مسجل بقسم $mySection، ما تكدر تضيف بهذا القسم', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));
+    return;
+  }
+  var doc = await FirebaseFirestore.instance.collection('shops').doc(phone).get();
+  if (!doc.exists) {
+    _registerShopOwner(sectionName);
+    return;
+  }
+  if (doc.data()?['approved'] != true) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ محلك بعده بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));
+    return;
+  }
+  _addProduct(sectionName);
+}  void _registerShopOwner(String sectionName) {
   TextEditingController shop = TextEditingController();
   TextEditingController phone = TextEditingController();
   TextEditingController address = TextEditingController();
