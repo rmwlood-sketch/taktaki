@@ -698,38 +698,64 @@ FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(),
     );
   }
   void _showSectionPage(String sectionName) {
-    setState(() => selectedSection = sectionName);
-    List<Product> list = products.where((p) => p.shop == sectionName).toList();
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(sectionName)),
-          body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-Expanded(child: ElevatedButton(onPressed: () => _checkShopThenAdd(sectionName), child: const Text('➕ اضف بضاعتك'))),
-                    const SizedBox(width: 8),
-                    Expanded(child: ElevatedButton(onPressed: () => showChatPage(sectionName), child: const Text('💬 راسل المحل'))),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: list.isEmpty
-                    ? const Center(child: Text('ماكو بضاعة بعد بهذا القسم\nصاحب المحل يضيفها من زر اضف بضاعتك', textAlign: TextAlign.center))
-                    : GridView.builder(padding: const EdgeInsets.all(10), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.75), itemCount: list.length, itemBuilder: (c, i) { return Card(child: Column(children: [Expanded(child: list[i].image.isEmpty ? const Icon(Icons.image, size: 60) : (list[i].image.startsWith('http') ? Image.network(list[i].image, fit: BoxFit.cover, width: double.infinity) :Image.memory(base64Decode(list[i].image), fit: BoxFit.cover, width: double.infinity, errorBuilder: (c, e, s) => const Icon(Icons.image, size: 60)))), Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.bold)), Text('${list[i].price} دينار'), Text('${sectionName.contains('صيدل') ? 'الجرعة' : sectionName.contains('بقال') ? 'الوزن بالكيلو' : sectionName.contains('ملابس') ? 'المقاس' : 'النوع'}: ${list[i].variant} | الكمية: ${list[i].quantity}'),ElevatedButton(onPressed: () {}, child: const Text('+ اضافة'))])); 
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  setState(() => selectedSection = sectionName);
+  Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+    appBar: AppBar(title: Text(sectionName)),
+    body: Column(children: [
+      Padding(padding: const EdgeInsets.all(10), child: SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => _checkShopThenAdd(sectionName), child: const Text('➕ اضف بضاعتك')))),
+      Expanded(child: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance.collection('shops').where('section', isEqualTo: sectionName).where('approved', isEqualTo: true).snapshots(),
+        builder: (c, snap) {
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          var docs = snap.data!.docs;
+          if (docs.isEmpty) return const Center(child: Text('ماكو محلات بعد بهذا القسم\nصاحب المحل يسجل من زر اضف بضاعتك', textAlign: TextAlign.center));
+          return ListView.builder(itemCount: docs.length, itemBuilder: (c, i) {
+            var m = docs[i].data() as Map<String, dynamic>;
+            String name = (m['name'] ?? '').toString();
+            String phone = (m['phone'] ?? docs[i].id).toString();
+            String address = (m['address'] ?? '').toString();
+            return Card(child: ListTile(
+              leading: const Icon(Icons.store, size: 40),
+              title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              subtitle: Text('$address\n📞 $phone'),
+              isThreeLine: true,
+              trailing: const Icon(Icons.arrow_forward_ios),
+              onTap: () => _showShopPage(sectionName, name, phone, address),
+            ));
+          });
+        },
+      )),
+    ]),
+  )));
+}
+
+void _showShopPage(String sectionName, String name, String phone, String address) {
+  var list = products.where((p) => p.shop == phone && p.category == sectionName).toList();
+  String vLabel = sectionName.contains('صيدل') ? 'الجرعة' : sectionName.contains('بقال') ? 'الوزن بالكيلو' : sectionName.contains('ملابس') ? 'المقاس' : 'النوع';
+  Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+    appBar: AppBar(title: Text(name)),
+    body: Column(children: [
+      Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
+        Text('📍 $address'),
+        Text('📞 $phone', style: const TextStyle(fontSize: 18)),
+        const SizedBox(height: 8),
+        ElevatedButton(onPressed: () => showChatPage(name), child: const Text('💬 محادثة داخل المحل')),
+      ])),
+      Expanded(child: list.isEmpty
+        ? const Center(child: Text('ماكو بضاعة بعد بهذا المحل'))
+        : GridView.builder(padding: const EdgeInsets.all(10), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.75), itemCount: list.length, itemBuilder: (c, i) {
+            return Card(child: Column(children: [
+              Expanded(child: list[i].image.isEmpty ? const Icon(Icons.image, size: 60) : (list[i].image.startsWith('http') ? Image.network(list[i].image, fit: BoxFit.cover, width: double.infinity) : Image.memory(base64Decode(list[i].image), fit: BoxFit.cover, width: double.infinity, errorBuilder: (c, e, s) => const Icon(Icons.image, size: 60)))),
+              Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('${list[i].price} دينار'),
+              Text('$vLabel: ${list[i].variant} | الكمية: ${list[i].quantity}'),
+              ElevatedButton(onPressed: () {}, child: const Text('+ اضافة')),
+            ]));
+          })),
+    ]),
+  )));
+}
 
   void _showCaptainCard() {
     CaptainInfo cap = captains.first ;
