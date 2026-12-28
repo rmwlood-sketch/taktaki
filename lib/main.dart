@@ -234,37 +234,57 @@ Future<void> _startGps() async { try { var perm = await Geolocator.requestPermis
     );
   }
 
-  void _registerShopOwner() {
-    TextEditingController shop = TextEditingController();
-    TextEditingController phone = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (c) {
-        return AlertDialog(
-          title: const Text('تسجيل صاحب محل'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: shop, decoration: const InputDecoration(labelText: 'اسم المحل')),
-              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
-              const SizedBox(height: 8),
-              const Text('بعد التسجيل تكدر تضيف بضاعتك: صورة + فيديو + سعر من يمك', style: TextStyle(fontSize: 12)),
-            ],
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                if (shop.text.trim().isEmpty || phone.text.trim().isEmpty) return;
-                FirebaseFirestore.instance.collection('shops').doc(phone.text.trim()).set({'name': shop.text.trim(), 'phone': phone.text.trim(), 'approved': false, 'createdAt': FieldValue.serverTimestamp()}); sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                ScaffoldMessenger.of(context).showSnackBar( SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))); 
-              },
-           child: const Text('تسجيل'),
-            ),
+  void _registerShopOwner(String sectionName) {
+  TextEditingController shop = TextEditingController();
+  TextEditingController phone = TextEditingController();
+  TextEditingController address = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (c) {
+      return AlertDialog(
+        title: Text('تسجيل محل - $sectionName'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: shop, decoration: const InputDecoration(labelText: 'اسم المحل')),
+            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'رقم الهاتف')),
+            TextField(controller: address, decoration: const InputDecoration(labelText: 'العنوان')),
+            const SizedBox(height: 8),
+            const Text('بعد موافقة الادارة تكدر تضيف بضاعتك: صورة + فيديو + سعر من يمك', style: TextStyle(fontSize: 12)),
           ],
-        );
-      },
-    );
-  }
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('الغاء')),
+          ElevatedButton(
+            onPressed: () async {
+              if (shop.text.trim().isEmpty || phone.text.trim().isEmpty || address.text.trim().isEmpty) return;
+              var doc = FirebaseFirestore.instance.collection('shops').doc(phone.text.trim());
+              var old = await doc.get();
+              var prefs = await SharedPreferences.getInstance();
+              await prefs.setString('myShopPhone', phone.text.trim());
+              await prefs.setString('myShopName', shop.text.trim());
+              await prefs.setString('myShopSection', sectionName);
+              await prefs.setString('myShopAddress', address.text.trim());
+              OneSignal.login(phone.text.trim());
+              if (old.exists && old.data()?['approved'] == true) {
+                if (!mounted) return;
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.green, duration: Duration(seconds: 6), content: Text('انت مسجل وموافق عليك، تكدر تضيف بضاعتك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));
+                return;
+              }
+              await doc.set({'name': shop.text.trim(), 'phone': phone.text.trim(), 'address': address.text.trim(), 'section': sectionName, 'approved': false, 'createdAt': FieldValue.serverTimestamp()});
+              sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك');
+              if (!mounted) return;
+              Navigator.pop(c);
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));
+            },
+            child: const Text('تسجيل'),
+          ),
+        ],
+      );
+    },
+  );
+}
   void _askShopCount() {
     int count = 1;
     showDialog(
