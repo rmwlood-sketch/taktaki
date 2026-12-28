@@ -361,6 +361,21 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
     );
   }
   Future<void> openMapPage() async {
+    var prefs2 = await SharedPreferences.getInstance();
+String? myPhone2 = prefs2.getString('myPhone');
+if (myPhone2 != null && myPhone2.isNotEmpty) {
+  var qs = await FirebaseFirestore.instance.collection('orders').where('customerPhone', isEqualTo: myPhone2).get();
+  var docs = qs.docs.where((d) => d.data()['status'] == 'waiting' || d.data()['status'] == 'accepted').toList();
+  if (docs.isNotEmpty) {
+    docs.sort((a, b) { var ta = a.data()['createdAt']; var tb = b.data()['createdAt']; if (ta is Timestamp && tb is Timestamp) return tb.compareTo(ta); return 0; });
+    if (!mounted) return;
+    _showCustomerMap2(docs.first.id);
+    return;
+  }
+}
+if (!mounted) return;
+ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ماكو طلب حاليا')));
+return;
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       if (!mounted) return;
