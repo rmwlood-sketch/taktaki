@@ -785,34 +785,53 @@ void _showShopPage(String sectionName, String name, String phone, String address
     ]),
   )));
 }
-
-  void _showCaptainCard() {
-    CaptainInfo cap = captains.first ;
+  Future<void> _showCaptainCard() async {
+    var prefs = await SharedPreferences.getInstance();
+    String phone = prefs.getString('myCaptainPhone') ?? '';
+    if (!mounted) return;
+    if (phone.isEmpty) {
+      showDialog(context: context, builder: (c) => AlertDialog(
+        title: const Text('🪪 بطاقة الكابتن'),
+        content: const Text('انت مو مسجل كابتن بعد بهذا الجهاز'),
+        actions: [ElevatedButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
+      ));
+      return;
+    }
+    var doc = await FirebaseFirestore.instance.collection('captains').doc(phone).get();
+    if (!mounted) return;
+    if (!doc.exists) {
+      showDialog(context: context, builder: (c) => AlertDialog(
+        title: const Text('🪪 بطاقة الكابتن'),
+        content: const Text('تسجيلك ما موجود، سجل كابتن من جديد'),
+        actions: [ElevatedButton(onPressed: () => Navigator.pop(c), child: const Text('تمام'))],
+      ));
+      return;
+    }
+    var d = doc.data() ?? {};
+    String name = (d['name'] ?? '').toString();
+    bool approved = d['approved'] == true;
     showDialog(
       context: context,
-      builder: (c) {
-        return AlertDialog(
-          title: Text('كابتنك - ${cap.name}'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircleAvatar(radius: 40, child: Text('🧔', style: TextStyle(fontSize: 40))),
-              const SizedBox(height: 8),
-              Text('الاسم: ${cap.name}'),
-              Text('المركبة: ${cap.vehicleType} - ${cap.vehicleColor}'),
-              Text('رقم المركبة: ${cap.vehicleNumber}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text('الهاتف: ${cap.phone}'),
-              Text('التقييم: ⭐ ${cap.rating}'),
-              const SizedBox(height: 8),
-              const Text('تأكد من رقم المركبة قبل ما تصعد', style: TextStyle(color: Colors.red, fontSize: 12)),
-            ],
-          ),
-          actions: [
-            ElevatedButton(onPressed: () async { final uri = Uri.parse('tel:${cap.phone}'); try { await launchUrl(uri); } catch (_) {} }, child: const Text('📞 اتصال')),
-            ElevatedButton(onPressed: () { Navigator.pop(c); showChatPage(cap.name); }, child: const Text('💬 محادثة')),
+      builder: (c) => AlertDialog(
+        title: Text('كابتنك - $name'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircleAvatar(radius: 40, child: Text('🧔', style: TextStyle(fontSize: 40))),
+            const SizedBox(height: 8),
+            Text(approved ? '✅ موافق عليك من الادارة' : '⏳ بانتظار موافقة الادارة',
+                style: TextStyle(color: approved ? Colors.green : Colors.orange, fontWeight: FontWeight.bold)),
+            Text('الاسم: $name'),
+            Text('المركبة: ${d['vehicleType'] ?? ''} - ${d['vehicleColor'] ?? ''}'),
+            Text('رقم المركبة: ${d['vehicleNumber'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('الهاتف: $phone'),
+            Text('التقييم: ⭐ ${d['rating'] ?? 5.0}'),
           ],
-        );
-      },
+        ),
+        actions: [
+          ElevatedButton(onPressed: () => Navigator.pop(c), child: const Text('تمام')),
+        ],
+      ),
     );
   }
 
