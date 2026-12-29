@@ -706,8 +706,8 @@ TextField(controller: qty, keyboardType: TextInputType.number, decoration: const
               ),
               actions: [
                 ElevatedButton(
-                  onPressed: () {
-                    onPressed: () {
+                  onPressed: () async {
+        
    if (img.isEmpty ) {                  
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم صورة + فيديو للبضاعة')));
                       return;
