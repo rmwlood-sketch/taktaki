@@ -152,8 +152,7 @@ void saveData(){} String capName = ''; String capPhone = '';   @override
             shop: (m['shop'] ?? '').toString(),
             quantity: (m['quantity'] ?? '').toString(),
             category: (m['category'] ?? '').toString(),
-            variant: (m['var
-                        iant'] ?? '').toString(),
+            variant: (m['variant'] ?? '').toString(),
           );
         }).toList());
       });
