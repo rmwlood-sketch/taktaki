@@ -781,8 +781,10 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
               }
               var docs = snap.data!.docs.where((doc) {
                 var d = doc.data() as Map<String, dynamic>;
-                var p = '${d['shopPhone'] ?? d['shopphone'] ?? ''}';
-                return p == shopPhone;
+                          var phones = (d['shopPhones'] as List?) ?? [];
+          return phones.map((e) => '$e').contains(shopPhone) ||
+              '${d['shopPhone'] ?? ''}' == shopPhone;
+          
               }).toList();
               if (docs.isEmpty) {
                 return const Center(child: Text('ماكو طلبات جديدة'));
@@ -822,7 +824,18 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
                                     sendPush(
                                         '${d['customerPhone'] ?? d['custPhone'] ?? ''}',
                                         '✅ المحل وافق على طلبك',
-                                        'جاري البحث عن كابتن');
+                                        'جاري البحث عن كابتن');                          var caps = await FirebaseFirestore.instance
+                              .collection('captains')
+                              .get();
+                          for (var cap in caps.docs) {
+                            var cd = cap.data();
+                            if (cd['approved'] == true) {
+                              sendPush(
+                                  '${cd['phone'] ?? cd['capPhone'] ?? ''}',
+                                  '🛒 طلب توصيل جديد',
+                                  'طلب محل جاهز، افتح التطبيق');
+                            }
+                          }
                                   },
                                   child: const Text('✅ موافقة',
                                       style: TextStyle(color: Colors.white)),
