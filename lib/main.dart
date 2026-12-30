@@ -106,7 +106,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
     
   ];
   List<Map<String, dynamic>> orders = [];
-  List<Product> products = [];
+  List<Product> products = [];List<Map<String, dynamic>> cart = [];
   List<Map<String, String>> myChats = [];
   LatLng? customerPos;
   LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;List<LatLng> routePts = []; LatLng? lastRoutePos; bool routeLoading = false; Future<void> fetchRoute(LatLng from, LatLng to) async { if (routeLoading) return; if (lastRoutePos != null && Geolocator.distanceBetween(from.latitude, from.longitude, lastRoutePos!.latitude, lastRoutePos!.longitude) < 30) return; routeLoading = true; lastRoutePos = from; try { var u = Uri.parse('https://router.project-osrm.org/route/v1/driving/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson'); var r = await http.get(u).timeout(Duration(seconds: 6)); if (r.statusCode == 200) { var j = jsonDecode(r.body); var coords = j['routes'][0]['geometry']['coordinates'] as List; var pts = coords.map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())).toList(); if (mounted && pts.length > 1) setState(() { routePts = pts; }); } } catch (e) {} routeLoading = false; }
@@ -856,7 +856,31 @@ FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(),
     ]),
   )));
 }
-
+void _showCart() {
+showDialog(context: context, builder: (c) => StatefulBuilder(builder: (c, setSt) {
+int total = cart.fold<int>(0, (s, e) => s + (e['price'] as int) * (e['count'] as int));
+int shops = cart.map((e) => e['shop']).toSet().length;
+int fare = shops == 0 ? 0 : 1000 + (shops - 1) * 500;
+return AlertDialog(title: const Text('🛒 السلة'), content: SizedBox(width: double.maxFinite, child: cart.isEmpty ? const Text('السلة فارغة') : SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+for (var e in cart) Row(children: [Expanded(child: Text('${e['name']} ${e['variant']}\n${e['price']} × ${e['count']}')), IconButton(onPressed: () { setSt(() { e['count'] = (e['count'] as int) - 1; if (e['count'] < 1) cart.remove(e); }); }, icon: const Icon(Icons.remove_circle)), IconButton(onPressed: () { setSt(() => e['count'] = (e['count'] as int) + 1); }, icon: const Icon(Icons.add_circle))]),
+const Divider(),
+Text('المجموع: $total دينار'),
+Text('التوصيل: $fare دينار'),
+Text('الكلي: ${total + fare} دينار', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+]))),
+actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تراجع')), if (cart.isNotEmpty) ElevatedButton(onPressed: () async {
+var prefs = await SharedPreferences.getInstance();
+String myPhone = prefs.getString('myPhone') ?? '';
+if (myPhone.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل زبون اول شي'))); return; }
+String items = cart.map((e) => '${e['name']} ${e['variant']} × ${e['count']}').join('، ');
+await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'createdAt': FieldValue.serverTimestamp()});
+for (var ph in cart.map((e) => e['shop'].toString()).toSet()) { sendPush(ph, '🛒 طلب جديد من السلة', items); }
+cart.clear();
+if (c.mounted) Navigator.pop(c);
+if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال طلبك للمحل ✅')));
+}, child: const Text('إتمام الطلب'))]);
+}));
+}
 void _showShopPage(String sectionName, String name, String phone, String address) {
   var list = products.where((p) => p.shop == phone && p.category == sectionName).toList();
   String vLabel = sectionName.contains('صيدل') ? 'الجرعة' : sectionName.contains('بقال') ? 'الوزن بالكيلو' : sectionName.contains('ملابس') ? 'المقاس' : 'النوع';
@@ -869,7 +893,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
         Text('📞 $phone', style: const TextStyle(fontSize: 18)),
         const SizedBox(height: 8),
         ElevatedButton(onPressed: () => showChatPage(name, phone), child: const Text('💬 محادثة داخل المحل')),
-                ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
+ ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
       ])),
       Expanded(child: list.isEmpty
         ? const Center(child: Text('ماكو بضاعة بعد بهذا المحل'))
@@ -879,7 +903,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
               Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text('${list[i].price} دينار'),
               Text('$vLabel: ${list[i].variant} | الكمية: ${list[i].quantity}'),
-              ElevatedButton(onPressed: () {}, child: const Text('+ اضافة')),
+              ElevatedButton(onPressed: () { var ex = cart.where((e) => e['name'] == list[i].name && e['shop'] == phone && e['variant'] == list[i].variant).toList(); if (ex.isNotEmpty) { ex.first['count'] = (ex.first['count'] as int) + 1; } else { cart.add({'name': list[i].name, 'price': int.tryParse(list[i].price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0, 'count': 1, 'variant': list[i].variant, 'shop': phone, 'shopName': name, 'section': sectionName}); } ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انضاف ${list[i].name} للسلة 🛒'))); }, child: const Text('+ اضافة')),
             ]));
           })),
     ]),
