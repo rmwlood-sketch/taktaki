@@ -712,8 +712,9 @@ return;
             children: [
               StreamBuilder<DocumentSnapshot>(stream: FirebaseFirestore.instance.collection(coll).doc(phone.isEmpty ? 'x' : phone).snapshots(), builder: (c, snap) { var d = snap.data?.data() as Map<String, dynamic>? ?? {}; return Text('رصيدك: ${d['wallet'] ?? 0} دينار', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)); }),
               const SizedBox(height: 10),
+              
               const Text('شحن عبر زين كاش / ماستر كارد'),
-              const Text('رقم الادارة: 07819809464', style: TextStyle(fontSize: 13)),
+                const Text('للشحن تواصل واتساب: 07819806494', style: TextStyle(fontSize: 13)),
               const SizedBox(height: 10),
               const Text('اشتراك اسبوعي 5000 | شهري 20000', style: TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 10), Row(mainAxisAlignment: MainAxisAlignment.center, children: [ElevatedButton(onPressed: () => _paySub(5000, 7), child: const Text('اسبوعي 5000')), const SizedBox(width: 8), ElevatedButton(onPressed: () => _paySub(20000, 30), child: const Text('شهري 20000'))]),    ],
