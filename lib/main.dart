@@ -693,7 +693,7 @@ return;
     var snap = await refs.first.get();
     var d = (snap.data() as Map<String, dynamic>?) ?? {};
     num bal = d['wallet'] ?? 0;
-        if (bal < price) { tts.setLanguage('ar'); tts.speak('رصيدك لا يكفي، رصيدك $bal دينار'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('رصيدك $bal ما يكفي، اشحن اول'))); return; }
+        if (bal < price) { await tts.setLanguage('ar'); await tts.speak('رصيدك لا يكفي، رصيدك $bal دينار'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('رصيدك $bal ما يكفي، اشحن اول'))); return; }
     DateTime until = DateTime.now();
     if (d['subUntil'] is Timestamp && (d['subUntil'] as Timestamp).toDate().isAfter(until)) until = (d['subUntil'] as Timestamp).toDate();
     until = until.add(Duration(days: days));
@@ -1227,7 +1227,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
               Text(list[i].name, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text('${list[i].price} دينار'),
               Text('$vLabel: ${list[i].variant} | الكمية: ${list[i].quantity}'),
-              ElevatedButton(onPressed: () { var ex = cart.where((e) => e['name'] == list[i].name && e['shop'] == phone && e['variant'] == list[i].variant).toList(); if (ex.isNotEmpty) { ex.first['count'] = (ex.first['count'] as int) + 1; } else { cart.add({'name': list[i].name, 'price': int.tryParse(list[i].price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0, 'count': 1, 'variant': list[i].variant, 'shop': phone, 'shopName': name, 'section': sectionName}); } tts.setLanguage('ar'); tts.speak('تم إضافة ${list[i].name} للسلة'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انضاف ${list[i].name} للسلة 🛒'))); }, child: const Text('+ اضافة')),
+              ElevatedButton(onPressed: () { var ex = cart.where((e) => e['name'] == list[i].name && e['shop'] == phone && e['variant'] == list[i].variant).toList(); if (ex.isNotEmpty) { ex.first['count'] = (ex.first['count'] as int) + 1; } else { cart.add({'name': list[i].name, 'price': int.tryParse(list[i].price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0, 'count': 1, 'variant': list[i].variant, 'shop': phone, 'shopName': name, 'section': sectionName}); } tts.setLanguage('ar'); tts.speak('تم إضافة ${list[i].name} الى سلة التسوق'); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انضاف ${list[i].name} للسلة 🛒'))); }, child: const Text('+ اضافة')),
             ]));
           })),
     ]),
