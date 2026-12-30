@@ -612,7 +612,26 @@ return;
     );
   }
 
-  void _showWalletPage() async { var prefs = await SharedPreferences.getInstance(); String phone = prefs.getString('myCaptainPhone') ?? ''; if (!mounted) return; 
+  Future<void> _paySub(int price, int days) async {
+    var prefs = await SharedPreferences.getInstance();
+    String cap = prefs.getString('myCaptainPhone') ?? '';
+    String shop = prefs.getString('myShopPhone') ?? '';
+    if (cap.isEmpty && shop.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل كابتن او محل اول'))); return; }
+    var refs = <DocumentReference>[];
+    if (cap.isNotEmpty) refs.add(FirebaseFirestore.instance.collection('captains').doc(cap));
+    if (shop.isNotEmpty) refs.add(FirebaseFirestore.instance.collection('shops').doc(shop));
+    var snap = await refs.first.get();
+    var d = (snap.data() as Map<String, dynamic>?) ?? {};
+    num bal = d['wallet'] ?? 0;
+    if (bal < price) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('رصيدك $bal ما يكفي، اشحن اول'))); return; }
+    DateTime until = DateTime.now();
+    if (d['subUntil'] is Timestamp && (d['subUntil'] as Timestamp).toDate().isAfter(until)) until = (d['subUntil'] as Timestamp).toDate();
+    until = until.add(Duration(days: days));
+    await refs.first.set({'wallet': FieldValue.increment(-price), 'subUntil': Timestamp.fromDate(until), 'subDays': days}, SetOptions(merge: true));
+    for (var r in refs.skip(1)) { await r.set({'subUntil': Timestamp.fromDate(until), 'subDays': days}, SetOptions(merge: true)); }
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم الاشتراك، ينتهي ${until.day}/${until.month}/${until.year}')));
+  }
+  void _showWalletPage() async { var prefs = await SharedPreferences.getInstance(); String phone = prefs.getString('myCaptainPhone') ?? '';String coll = (prefs.getString('myCaptainPhone') ?? '').isNotEmpty ? 'captains' : 'shops'; if (phone.isEmpty) phone = prefs.getString('myShopPhone') ?? '';  if (!mounted) return; 
     showDialog(
       context: context,
       builder: (c) {
@@ -621,13 +640,13 @@ return;
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              StreamBuilder<DocumentSnapshot>(stream: FirebaseFirestore.instance.collection('captains').doc(phone.isEmpty ? 'x' : phone).snapshots(), builder: (c, snap) { var d = snap.data?.data() as Map<String, dynamic>? ?? {}; return Text('رصيدك: ${d['wallet'] ?? 0} دينار', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)); }),
+              StreamBuilder<DocumentSnapshot>(stream: FirebaseFirestore.instance.collection(coll).doc(phone.isEmpty ? 'x' : phone).snapshots(), builder: (c, snap) { var d = snap.data?.data() as Map<String, dynamic>? ?? {}; return Text('رصيدك: ${d['wallet'] ?? 0} دينار', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)); }),
               const SizedBox(height: 10),
               const Text('شحن عبر زين كاش / ماستر كارد'),
               const Text('رقم الادارة: 07819809464', style: TextStyle(fontSize: 13)),
               const SizedBox(height: 10),
               const Text('اشتراك اسبوعي 5000 | شهري 20000', style: TextStyle(fontWeight: FontWeight.bold)),
-            ],
+        const SizedBox(height: 10), Row(mainAxisAlignment: MainAxisAlignment.center, children: [ElevatedButton(onPressed: () => _paySub(5000, 7), child: const Text('اسبوعي 5000')), const SizedBox(width: 8), ElevatedButton(onPressed: () => _paySub(20000, 30), child: const Text('شهري 20000'))]),    ],
           ),
           actions: [
             ElevatedButton(
