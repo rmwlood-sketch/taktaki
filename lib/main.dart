@@ -712,7 +712,146 @@ return;
       },
     );
   }
-  void showChatPage(String withName, [String withPhone = '']) {
+void _showShopChat(String withName, String withPhone, [bool asShop = false]) async {
+var prefs = await SharedPreferences.getInstance();
+String me = asShop ? (prefs.getString('myShopPhone') ?? '') : (prefs.getString('myPhone') ?? '');
+if (!mounted) return;
+if (me.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل زبون اول شي'))); return; }
+var ids = [me, withPhone]..sort();
+String chatId = ids.join('_');
+TextEditingController msg = TextEditingController();
+Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(
+appBar: AppBar(title: Text('💬 $withName')),
+body: Column(children: [
+Expanded(child: StreamBuilder<QuerySnapshot>(stream: FirebaseFirestore.instance.collection('shopChats').doc(chatId).collection('messages').orderBy('time').snapshots(), builder: (c, snap) {
+if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+var docs = snap.data!.docs;
+if (docs.isEmpty) return const Center(child: Text('ماكو رسائل بعد، اكتب اول رسالة'));
+return ListView.builder(padding: const EdgeInsets.all(10), itemCount: docs.length, itemBuilder: (c, i) {
+var m = docs[i].data() as Map<String, dynamic>;
+bool mine = m['sender'] == me;
+return Align(alignment: mine ? Alignment.centerRight : Alignment.centerLeft, child: Container(margin: const EdgeInsets.symmetric(vertical: 3), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), decoration: BoxDecoration(color: mine ? Colors.green.shade100 : Colors.grey.shade200, borderRadius: BorderRadius.circular(14)), child: Text((m['text'] ?? '').toString(), style: const TextStyle(fontSize: 16))));
+});
+})),
+Row(children: [
+Expanded(child: TextField(controller: msg, decoration: const InputDecoration(hintText: 'اكتب رسالتك هنا', border: OutlineInputBorder()))),
+IconButton(onPressed: () async {
+String t = msg.text.trim();
+if (t.isEmpty) return;
+msg.clear();
+await FirebaseFirestore.instance.collection('shopChats').doc(chatId).collection('messages').add({'text': t, 'sender': me, 'time': FieldValue.serverTimestamp()});
+sendPush(withPhone, '💬 رسالة جديدة', t);
+}, icon: const Icon(Icons.send, color: Colors.blue, size: 30)),
+]),
+]),
+)));
+} void _showShopOrders(String shopPhone) {
+  showDialog(
+    context: context,
+    builder: (c) {
+      return AlertDialog(
+        title: const Text('🧾 طلبات المحل'),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 420,
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('orders')
+                .where('status', isEqualTo: 'waiting_shop')
+                .snapshots(),
+            builder: (c, snap) {
+              if (!snap.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              var docs = snap.data!.docs.where((doc) {
+                var d = doc.data() as Map<String, dynamic>;
+                var p = '${d['shopPhone'] ?? d['shopphone'] ?? ''}';
+                return p == shopPhone;
+              }).toList();
+              if (docs.isEmpty) {
+                return const Center(child: Text('ماكو طلبات جديدة'));
+              }
+              return ListView.builder(
+                itemCount: docs.length,
+                itemBuilder: (c, i) {
+                  var d = docs[i].data() as Map<String, dynamic>;
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('👤 ${d['customerName'] ?? d['custName'] ?? 'زبون'}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 16)),
+                          Text('📱 ${d['customerPhone'] ?? d['custPhone'] ?? ''}'),
+                          const SizedBox(height: 6),
+                          Text('${d['items'] ?? d['order'] ?? d['details'] ?? ''}'),
+                          const SizedBox(height: 6),
+                          Text('💰 المجموع: ${d['total'] ?? ''} دينار',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.green)),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.blue),
+                                  onPressed: () async {
+                                    await docs[i].reference.update({
+                                      'status': 'waiting',
+                                    });
+                                    sendPush(
+                                        '${d['customerPhone'] ?? d['custPhone'] ?? ''}',
+                                        '✅ المحل وافق على طلبك',
+                                        'جاري البحث عن كابتن');
+                                  },
+                                  child: const Text('✅ موافقة',
+                                      style: TextStyle(color: Colors.white)),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red),
+                                  onPressed: () async {
+                                    await docs[i].reference.update({
+                                      'status': 'rejected_by_shop',
+                                    });
+                                    sendPush(
+                                        '${d['customerPhone'] ?? d['custPhone'] ?? ''}',
+                                        '❌ المحل رفض الطلب',
+                                        'حاول من محل ثاني');
+                                  },
+                                  child: const Text('❌ رفض',
+                                      style: TextStyle(color: Colors.white)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('إغلاق'),
+          ),
+        ],
+      );
+    },
+  );
+}
+ void showChatPage(String withName, [String withPhone = '']) {
     TextEditingController msg = TextEditingController();
     showDialog(
       context: context,
@@ -892,7 +1031,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
         Text('📍 $address'),
         Text('📞 $phone', style: const TextStyle(fontSize: 18)),
         const SizedBox(height: 8),
-        ElevatedButton(onPressed: () => showChatPage(name, phone), child: const Text('💬 محادثة داخل المحل')),
+        ElevatedButton(onPressed: () => _showShopChat(name, phone), child: const Text('💬 محادثة داخل المحل')),ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),
  ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
       ])),
       Expanded(child: list.isEmpty
