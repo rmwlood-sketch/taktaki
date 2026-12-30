@@ -547,7 +547,38 @@ return;
     );
   }
 
-  void showRatingDialog(String name) {
+  void showRatingDialog(String name, [String capPhone = '']) {
+    int stars = 5;
+    showDialog(
+      context: context,
+      builder: (c) => StatefulBuilder(builder: (c, setSt) => AlertDialog(
+        title: Text('قيم الكابتن $name'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('شلون كانت خدمته؟'),
+          const SizedBox(height: 10),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => GestureDetector(onTap: () => setSt(() => stars = i + 1), child: Text(i < stars ? '⭐' : '☆', style: const TextStyle(fontSize: 34))))),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('تراجع')),
+          ElevatedButton(onPressed: () async {
+            Navigator.pop(c);
+            if (capPhone.isNotEmpty) {
+              var ref = FirebaseFirestore.instance.collection('captains').doc(capPhone);
+              var snap = await ref.get();
+              var d = (snap.data() as Map<String, dynamic>?) ?? {};
+              num old = d['rating'] ?? 5.0;
+              int cnt = d['ratingCount'] ?? 0;
+              double avg = (old * cnt + stars) / (cnt + 1);
+              await ref.set({'rating': double.parse(avg.toStringAsFixed(1)), 'ratingCount': cnt + 1}, SetOptions(merge: true));
+              sendPush(capPhone, 'تقييم جديد ⭐', 'الزبون قيمك $stars من 5');
+            }
+            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('شكرا على تقييمك $stars ⭐')));
+          }, child: const Text('ارسال التقييم')),
+        ],
+      )),
+    );
+  }
+  void showRatingDialogOld(String name) {
     showDialog(
       context: context,
       builder: (c) {
