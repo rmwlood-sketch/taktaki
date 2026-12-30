@@ -739,7 +739,7 @@ TextField(controller: qty, keyboardType: TextInputType.number, decoration: const
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم صورة + فيديو للبضاعة')));
                       return;
                     }
-                    setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: shopName, quantity: qty.text.trim(), variant: variant.text.trim())));
+                  Navigator.pop(c); //  setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: shopName, quantity: qty.text.trim(), variant: variant.text.trim())));
 var prefs = await SharedPreferences.getInstance(); String myPhone = prefs.getString('myShopPhone') ?? ''; String myName = prefs.getString('myShopName') ?? '';
 setState(() => products.add(Product(name: name.text.trim(), price: price.text.trim(), image: img, video: vid, shop: myPhone, quantity: qty.text.trim(), category: shopName, variant: variant.text.trim())));
 FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(), 'price': price.text.trim(), 'image': img, 'video': '', 'shop': myPhone, 'shopName': myName, 'category': shopName, 'quantity': qty.text.trim(), 'variant': variant.text.trim(), 'createdAt': FieldValue.serverTimestamp()});              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم اضافة البضاعة ✅')));
