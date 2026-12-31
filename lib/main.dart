@@ -251,7 +251,7 @@ Future<void> _startGps() async { try { if (!await Geolocator.isLocationServiceEn
                  FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                 setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
                 OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                ScaffoldMessenger .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));
+                ScaffoldMessenger .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));await tts.setLanguage('ar'); await tts.speak('مرحباً بكم في تطبيق تكتكي، تم تسجيلكم بنجاح');
               },
               child: const Text('تسجيل'),
             ),
@@ -293,7 +293,7 @@ Future<void> _startGps() async { try { if (!await Geolocator.isLocationServiceEn
                var prefs = await SharedPreferences.getInstance(); await prefs.setString('myCaptainPhone', phone.text.trim()); await prefs.setString('myCaptainName', name.text.trim()); await prefs.setString('myVehicleType', vType);   await prefs.setString('myCaptainPhoto', capPhoto);     FirebaseFirestore.instance.collection('captains').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'vehicleType': vType, 'vehicleNumber': vNum.text.trim(), 'vehicleColor': vColor, 'photo':capPhoto ,  'createdAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
                     setState(() => captains.add(CaptainInfo(name: name.text.trim(), phone: phone.text.trim(), vehicleType: vType, vehicleNumber: vNum.text.trim(), vehicleColor: vColor, photo: capPhoto)));
                     capName = name.text.trim(); capPhone = phone.text.trim(); saveData(); sendPush(adminPhone, '🛺 كابتن جديد', 'كابتن سجل وينتظر موافقتك'); OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) );
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيلك، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))) );await tts.setLanguage('ar'); await tts.speak('مرحباً بكم في تطبيق تكتكي، يرجى الانتظار حتى تتم الموافقة من الإدارة');
                 
                  }, child: const Text('تسجيل'),
                 ),
@@ -371,7 +371,7 @@ Future<void> _checkShopThenAdd(String sectionName) async {
               sendPush(adminPhone, '🏪 محل جديد', 'صاحب محل سجل وينتظر موافقتك');
               if (!mounted) return;
               Navigator.pop(c);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, duration: Duration(seconds: 6), content: Text('⏳ تم تسجيل المحل، بانتظار موافقة الادارة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))));await tts.setLanguage('ar'); await tts.speak('مرحباً بكم في تطبيق تكتكي، يرجى الانتظار حتى تتم الموافقة من الإدارة');
             },
             child: const Text('تسجيل'),
           ),
