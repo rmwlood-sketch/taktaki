@@ -328,9 +328,9 @@ Future<void> _startGps() async { try { if (!await Geolocator.isLocationServiceEn
   }
 
 Future<void> _checkShopThenAdd(String sectionName) async {
-  var prefs = await SharedPreferences.getInstance();
-  String? phone = prefs.getString('myShopPhone');
-  String? mySection = prefs.getString('myShopSection');
+ var prefs = await SharedPreferences.getInstance(); String? mySection = prefs.getString('myShopSection'); String? phone = prefs.getString('myShopPhone_$sectionName') ?? (mySection == sectionName ? prefs.getString('myShopPhone') : null); if (phone != null && phone.isNotEmpty) { mySection = sectionName; await prefs.setString('myShopPhone', phone); await prefs.setString('myShopSection', sectionName); var sn = prefs.getString('myShopName_$sectionName'); if (sn != null) await prefs.setString('myShopName', sn); var sa = prefs.getString('myShopAddress_$sectionName'); if (sa != null) await prefs.setString('myShopAddress', sa); } 
+    
+  
   if (phone == null || phone.isEmpty) {
     _registerShopOwner(sectionName);
     return;
@@ -381,7 +381,7 @@ Future<void> _checkShopThenAdd(String sectionName) async {
               await prefs.setString('myShopPhone', phone.text.trim());
               await prefs.setString('myShopName', shop.text.trim());
               await prefs.setString('myShopSection', sectionName);
-              await prefs.setString('myShopAddress', address.text.trim());
+              await prefs.setString('myShopAddress', address.text.trim());await prefs.setString('myShopPhone_$sectionName', phone.text.trim()); await prefs.setString('myShopName_$sectionName', shop.text.trim()); await prefs.setString('myShopAddress_$sectionName', address.text.trim()); 
               OneSignal.login(phone.text.trim());
               if (old.exists && old.data()?['approved'] == true) {
                 if (!mounted) return;
@@ -1210,7 +1210,7 @@ if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: 
 }
 void _showShopPage(String sectionName, String name, String phone, String address) async {
   var prefs0 = await SharedPreferences.getInstance();
-  bool isOwner = (prefs0.getString('myShopPhone') ?? '') == phone;
+  bool isOwner = prefs0.getString('myShopPhone_$sectionName') == phone || (prefs0.getString('myShopPhone') == phone && prefs0.getString('myShopSection') == sectionName); if (isOwner) { await prefs0.setString('myShopPhone', phone); await prefs0.setString('myShopSection', sectionName); await prefs0.setString('myShopName', name); await prefs0.setString('myShopAddress', address); }
   if (!mounted) return;
   var list = products.where((p) => p.shop == phone && p.category == sectionName).toList();
   String vLabel = sectionName.contains('صيدل') ? 'الجرعة' : sectionName.contains('بقال') ? 'الوزن بالكيلو' : sectionName.contains('ملابس') ? 'المقاس' : 'النوع';
