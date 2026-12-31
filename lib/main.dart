@@ -731,7 +731,26 @@ if (stars <= 3) { await FirebaseFirestore.instance.collection('complaints').add(
       },
     );
   }
-void _showShopChat(String withName, String withPhone, [bool asShop = false]) async {
+void _showShopInbox() async {
+var prefs = await SharedPreferences.getInstance();
+String me = prefs.getString('myShopPhone') ?? '';
+if (!mounted) return;
+if (me.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل محل اول شي'))); return; }
+Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(
+appBar: AppBar(title: const Text('💬 رسائلي')),
+body: StreamBuilder<QuerySnapshot>(stream: FirebaseFirestore.instance.collection('shopChats').where('phones', arrayContains: me).snapshots(), builder: (c, snap) {
+if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+var docs = snap.data!.docs;
+if (docs.isEmpty) return const Center(child: Text('ماكو رسائل بعد'));
+return ListView.builder(itemCount: docs.length, itemBuilder: (c, i) {
+var d = docs[i].data() as Map<String, dynamic>;
+var phones = List<String>.from(d['phones'] ?? []);
+String other = phones.firstWhere((p) => p != me, orElse: () => '');
+return Card(child: ListTile(leading: const Icon(Icons.person, color: Colors.blue), title: Text(other), subtitle: Text((d['last'] ?? '').toString()), trailing: const Icon(Icons.chat, color: Colors.green), onTap: () => _showShopChat(other, other, true)));
+});
+}),
+)));
+}void _showShopChat(String withName, String withPhone, [bool asShop = false]) async {
 var prefs = await SharedPreferences.getInstance();
 String me = asShop ? (prefs.getString('myShopPhone') ?? '') : (prefs.getString('myPhone') ?? '');
 if (!mounted) return;
@@ -758,7 +777,7 @@ IconButton(onPressed: () async {
 String t = msg.text.trim();
 if (t.isEmpty) return;
 msg.clear();
-await FirebaseFirestore.instance.collection('shopChats').doc(chatId).collection('messages').add({'text': t, 'sender': me, 'time': FieldValue.serverTimestamp()});
+await FirebaseFirestore.instance.collection('shopChats').doc(chatId).set({'phones': [me, withPhone], 'last': t, 'time': FieldValue.serverTimestamp()}, SetOptions(merge: true));await FirebaseFirestore.instance.collection('shopChats').doc(chatId).collection('messages').add({'text': t, 'sender': me, 'time': FieldValue.serverTimestamp()});
 sendPush(withPhone, '💬 رسالة جديدة', t);
 }, icon: const Icon(Icons.send, color: Colors.blue, size: 30)),
 ]),
@@ -1335,7 +1354,8 @@ Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backg
 const SizedBox(height:8),
 Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.blue,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_registerCustomer,child:const Text('👤 تسجيل زبون',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.blue,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_registerCaptain,child:const Text('🛺 تسجيل كابتن',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold))))]),
 const SizedBox(height:8),
-Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.green,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showWalletPage,child:const Text('👛 محفظة الكابتن',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.orange,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showCaptainCard,child:const Text('🪪 بطاقة الكابتن',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold))))]),
+Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.green,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showWalletPage,child:const Text('👛 محفظة الكابتن',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.orange,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showCaptainCard,child:const Text('🪪 بطاقة الكابتن',style:TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.bold))))]),const SizedBox(height:8),
+SizedBox(width:double.infinity,height:55,child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.teal,shadowColor:Colors.amber,elevation:10,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showShopInbox,child:const Text('💬 رسائلي - صاحب المحل',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),
 const SizedBox(height:8),
 Row(children:[Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:const Color(0xFF8B0000),shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:_showAdminPanel,child:const Text('⚙️ الإدارة',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold)))),const SizedBox(width:8),Expanded(child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.teal,shadowColor:Colors.amber,elevation:10,padding:const EdgeInsets.symmetric(vertical:14),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(30),side:const BorderSide(color:Color(0xFFFFD700),width:3.5))),onPressed:()=>launchUrl(Uri.parse('tel:$adminPhone')),child:const Text('📞 اتصل بنا',style:TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold))))]),
 const SizedBox(height:8),
