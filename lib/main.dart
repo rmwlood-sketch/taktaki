@@ -820,13 +820,17 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
                                   style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.blue),
                                   onPressed: () async {
-                                    await docs[i].reference.update({
-                                      'status': 'waiting',
-                                    });
+                                    var phones = (d['shopPhones'] as List?)?.map((e) => '$e').toList() ?? [];
+var approved = (d['approvedShops'] as List?)?.map((e) => '$e').toList() ?? [];
+if (!approved.contains(shopPhone)) approved.add(shopPhone);
+bool allApproved = phones.isEmpty || phones.every(approved.contains);
+await docs[i].reference.update({'approvedShops': approved, if (allApproved) 'status': 'waiting'});
+                                      
+                              
                                     sendPush(
                                         '${d['customerPhone'] ?? d['custPhone'] ?? ''}',
                                         '✅ المحل وافق على طلبك',
-                                        'جاري البحث عن كابتن');                          var caps = await FirebaseFirestore.instance
+                                        'جاري البحث عن كابتن');                        if (allApproved) {  var caps = await FirebaseFirestore.instance
                               .collection('captains')
                               .get();
                           for (var cap in caps.docs) {
@@ -837,7 +841,7 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
                                   '🛒 طلب توصيل جديد',
                                   'طلب محل جاهز، افتح التطبيق');
                             }
-                          }
+                          }}
                                   },
                                   child: const Text('✅ موافقة',
                                       style: TextStyle(color: Colors.white)),
