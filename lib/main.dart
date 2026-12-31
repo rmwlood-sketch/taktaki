@@ -107,7 +107,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
     
   ];
   List<Map<String, dynamic>> orders = [];
-  List<Product> products = [];List<Map<String, dynamic>> cart = [];
+  List<Product> products = [];List<Map<String, dynamic>> cart = [];int lastCartAt = 0;
   
   LatLng? customerPos;
   LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;dynamic capGpsSub;List<LatLng> routePts = []; LatLng? lastRoutePos; bool routeLoading = false; Future<void> fetchRoute(LatLng from, LatLng to) async { if (routeLoading) return; if (lastRoutePos != null && Geolocator.distanceBetween(from.latitude, from.longitude, lastRoutePos!.latitude, lastRoutePos!.longitude) < 30) return; routeLoading = true; lastRoutePos = from; try { var u = Uri.parse('https://router.project-osrm.org/route/v1/driving/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson'); var r = await http.get(u).timeout(Duration(seconds: 6)); if (r.statusCode == 200) { var j = jsonDecode(r.body); var coords = j['routes'][0]['geometry']['coordinates'] as List; var pts = coords.map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())).toList(); if (mounted && pts.length > 1) setState(() { routePts = pts; }); } } catch (e) {} routeLoading = false; }
@@ -866,7 +866,7 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.blue),
-                                  onPressed: () async {
+                                  onPressed: () async {var sd = await FirebaseFirestore.instance.collection('shops').doc(shopPhone).get(); var su = sd.data()?['subUntil']; if (!(su is Timestamp && su.toDate().isAfter(DateTime.now()))) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اشتراك المحل منتهي، اشحن المحفظة وفعل الاشتراك اول'))); return; } 
                                     var phones = (d['shopPhones'] as List?)?.map((e) => '$e').toList() ?? [];
 var approved = (d['approvedShops'] as List?)?.map((e) => '$e').toList() ?? [];
 if (!approved.contains(shopPhone)) approved.add(shopPhone);
@@ -1200,7 +1200,7 @@ String items = cart.map((e) => '${e['name']} (${e['section'].toString().contains
 await prefs.setString('myAddress', addrCtrl.text.trim());
 var shopDoc = await FirebaseFirestore.instance.collection('shops').doc(cart.first['shop'].toString()).get();
 var shopData = shopDoc.data() ?? {};
-await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'customerName': prefs.getString('myName') ?? 'زبون', 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'from': '${cart.first['shopName']} - ${shopData['address'] ?? ''}', 'to': addrCtrl.text.trim(), 'customerAddress': addrCtrl.text.trim(), 'shopAddress': shopData['address'] ?? '', 'shopLat': shopData['shopLat'], 'shopLng': shopData['shopLng'], 'createdAt': FieldValue.serverTimestamp()});
+if (DateTime.now().millisecondsSinceEpoch - lastCartAt < 15000) return; lastCartAt = DateTime.now().millisecondsSinceEpoch; await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'customerName': prefs.getString('myName') ?? 'زبون', 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'from': '${cart.first['shopName']} - ${shopData['address'] ?? ''}', 'to': addrCtrl.text.trim(), 'customerAddress': addrCtrl.text.trim(), 'shopAddress': shopData['address'] ?? '', 'shopLat': shopData['shopLat'], 'shopLng': shopData['shopLng'], 'createdAt': FieldValue.serverTimestamp()});
 for (var ph in cart.map((e) => e['shop'].toString()).toSet()) { sendPush(ph, '🛒 طلب جديد من السلة', items); }
 cart.clear();
 if (c.mounted) Navigator.pop(c);
