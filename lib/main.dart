@@ -1170,9 +1170,9 @@ void _showCart() {
 showDialog(context: context, builder: (c) => StatefulBuilder(builder: (c, setSt) {
 int total = cart.fold<int>(0, (s, e) => s + (e['price'] as int) * (e['count'] as int));
 int shops = cart.map((e) => e['shop']).toSet().length;
-int fare = shops == 0 ? 0 : 1500 + (shops - 1) * 500;
+int fare = shops == 0 ? 0 : 1000 + (shops - 1) * 500;
 return AlertDialog(title: const Text('🛒 السلة'), content: SizedBox(width: double.maxFinite, child: cart.isEmpty ? const Text('السلة فارغة') : SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-for (var e in cart) Row(children: [Expanded(child: Text('${e['name']} ${e['variant']}\n${e['price']} × ${e['count']}')), IconButton(onPressed: () { setSt(() { e['count'] = (e['count'] as int) - 1; if (e['count'] < 1) cart.remove(e); }); }, icon: const Icon(Icons.remove_circle)), IconButton(onPressed: () { setSt(() => e['count'] = (e['count'] as int) + 1); }, icon: const Icon(Icons.add_circle))]),
+for (var e in cart) Row(children: [Expanded(child: Text('${e['name']}\n${e['section'].toString().contains('صيدل') ? 'الجرعة' : 'النوع'}: ${e['variant']}\n${e['price']} دينار × ${e['count']}')), IconButton(onPressed: () { setSt(() { e['count'] = (e['count'] as int) - 1; if (e['count'] < 1) cart.remove(e); }); }, icon: const Icon(Icons.remove_circle)), IconButton(onPressed: () { setSt(() => e['count'] = (e['count'] as int) + 1); }, icon: const Icon(Icons.add_circle))]),
 const Divider(),
 Text('المجموع: $total دينار'),
 Text('التوصيل: $fare دينار'),
@@ -1182,7 +1182,7 @@ actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('تر�
 var prefs = await SharedPreferences.getInstance();
 String myPhone = prefs.getString('myPhone') ?? '';
 if (myPhone.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى التسجيل كزبون للتسوق'))); await tts.setLanguage('ar'); await tts.speak('يرجى التسجيل كزبون حتى تتمكن من التسوق'); return; }
-String items = cart.map((e) => '${e['name']} ${e['variant']} × ${e['count']}').join('، ');
+String items = cart.map((e) => '${e['name']} (${e['section'].toString().contains('صيدل') ? 'الجرعة' : 'النوع'}: ${e['variant']}) × ${e['count']}').join('، ');
 await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'createdAt': FieldValue.serverTimestamp()});
 for (var ph in cart.map((e) => e['shop'].toString()).toSet()) { sendPush(ph, '🛒 طلب جديد من السلة', items); }
 cart.clear();
