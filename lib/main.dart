@@ -1183,7 +1183,7 @@ var prefs = await SharedPreferences.getInstance();
 String myPhone = prefs.getString('myPhone') ?? '';
 if (myPhone.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى التسجيل كزبون للتسوق'))); await tts.setLanguage('ar'); await tts.speak('يرجى التسجيل كزبون حتى تتمكن من التسوق'); return; }
 String items = cart.map((e) => '${e['name']} (${e['section'].toString().contains('صيدل') ? 'الجرعة' : 'النوع'}: ${e['variant']}) × ${e['count']}').join('، ');
-await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'createdAt': FieldValue.serverTimestamp()});
+await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'customerName': prefs.getString('myName') ?? 'زبون', 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'createdAt': FieldValue.serverTimestamp()});
 for (var ph in cart.map((e) => e['shop'].toString()).toSet()) { sendPush(ph, '🛒 طلب جديد من السلة', items); }
 cart.clear();
 if (c.mounted) Navigator.pop(c);
@@ -1191,7 +1191,10 @@ if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: 
 }, child: const Text('إتمام الطلب'))]);
 }));
 }
-void _showShopPage(String sectionName, String name, String phone, String address) {
+void _showShopPage(String sectionName, String name, String phone, String address) async {
+  var prefs0 = await SharedPreferences.getInstance();
+  bool isOwner = (prefs0.getString('myShopPhone') ?? '') == phone;
+  if (!mounted) return;
   var list = products.where((p) => p.shop == phone && p.category == sectionName).toList();
   String vLabel = sectionName.contains('صيدل') ? 'الجرعة' : sectionName.contains('بقال') ? 'الوزن بالكيلو' : sectionName.contains('ملابس') ? 'المقاس' : 'النوع';
   Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
@@ -1202,7 +1205,9 @@ void _showShopPage(String sectionName, String name, String phone, String address
         Text('📍 $address'),
         Text('📞 $phone', style: const TextStyle(fontSize: 18)),
         const SizedBox(height: 8),
-        ElevatedButton(onPressed: () => _showShopChat(name, phone), child: const Text('💬 محادثة داخل المحل')),ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), onPressed: () async { var prefs = await SharedPreferences.getInstance(); String p = prefs.getString('myPhone') ?? prefs.getString('myCaptainPhone') ?? ''; String n = prefs.getString('myName') ?? prefs.getString('myCaptainName') ?? 'زبون'; if (p.isNotEmpty) _showCall(p, n, phone, name, true); }, child: const Text('📞 اتصال بالمحل')),
+           ElevatedButton(onPressed: () => _showShopChat(name, phone), child: const Text('💬 محادثة داخل المحل')),
+        if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), onPressed: () async { var prefs = await SharedPreferences.getInstance(); String p = prefs.getString('myPhone') ?? prefs.getString('myCaptainPhone') ?? ''; String n = prefs.getString('myName') ?? prefs.getString('myCaptainName') ?? 'زبون'; if (p.isNotEmpty) _showCall(p, n, phone, name, true); }, child: const Text('📞 اتصال بالمحل')), 
  ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
       ])),
       Expanded(child: list.isEmpty
