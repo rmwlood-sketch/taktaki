@@ -108,7 +108,7 @@ final adminPhone = '07819809464';class _HomePageState extends State<HomePage> {
   ];
   List<Map<String, dynamic>> orders = [];
   List<Product> products = [];List<Map<String, dynamic>> cart = [];
-  List<Map<String, String>> myChats = [];
+  
   LatLng? customerPos;
   LatLng? captainPos;FlutterTts tts = FlutterTts(); int lastEta = -1; bool arrivedSpoken = false; dynamic capSub; dynamic capTimer;dynamic capGpsSub;List<LatLng> routePts = []; LatLng? lastRoutePos; bool routeLoading = false; Future<void> fetchRoute(LatLng from, LatLng to) async { if (routeLoading) return; if (lastRoutePos != null && Geolocator.distanceBetween(from.latitude, from.longitude, lastRoutePos!.latitude, lastRoutePos!.longitude) < 30) return; routeLoading = true; lastRoutePos = from; try { var u = Uri.parse('https://router.project-osrm.org/route/v1/driving/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=full&geometries=geojson'); var r = await http.get(u).timeout(Duration(seconds: 6)); if (r.statusCode == 200) { var j = jsonDecode(r.body); var coords = j['routes'][0]['geometry']['coordinates'] as List; var pts = coords.map((c) => LatLng((c[1] as num).toDouble(), (c[0] as num).toDouble())).toList(); if (mounted && pts.length > 1) setState(() { routePts = pts; }); } } catch (e) {} routeLoading = false; }
   String selectedSection = '';
@@ -1060,63 +1060,7 @@ void _listenCalls(String myPhone, String myName) {
   });
 }
 
- void showChatPage(String withName, [String withPhone = '']) {
-    TextEditingController msg = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (c) {
-        return AlertDialog(
-          title: Text('💬 محادثة مع $withName'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('اكتب رسالتك، وتوصل للطرف الثاني', style: TextStyle(fontSize: 12)),
-              const SizedBox(height: 10),
-              TextField(controller: msg, decoration: const InputDecoration(labelText: 'اكتب رسالتك هنا', border: OutlineInputBorder())),
-            ],
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: ()async {
-                if (msg.text.trim().isEmpty) return;
-       await FirebaseFirestore.instance.collection('chats').add({'withName': withName,  'withPhone': withPhone,'message': msg.text.trim(), 'sender': 'زبون', 'createdAt': FieldValue.serverTimestamp()}); 
-                setState(() => myChats.add({'name': withName,  'phone': withPhone,'last': msg.text.trim()}));
-                Navigator.pop(c);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم ارسال رسالتك ✅')));
-              },
-              child: const Text('ارسال'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
-  void _showMyChatsPage() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('💬 محادثاتي')),
-          body: myChats.isEmpty
-              ? const Center(child: Text('ماكو محادثات بعد\nدوس على اي محل او كابتن وابدأ محادثة', textAlign: TextAlign.center))
-              : ListView.builder(
-                  itemCount: myChats.length,
-                  itemBuilder: (c, i) {
-                    return Card(
-                      child: ListTile(
-                        leading: const CircleAvatar(child: Text('💬')),
-                        title: Text(myChats[i]['name'] ?? ''),
-                        subtitle: Text(myChats[i]['last'] ?? ''),
-                        onTap: () => showChatPage(myChats[i]['name'] ?? '', myChats[i]['phone'] ?? ''),
-                      ),
-                    );
-                  },
-                ),
-        ),
-      ),
-    );
-  }
 
   Future<void> _addProduct(String shopName) async {
     TextEditingController name = TextEditingController();
