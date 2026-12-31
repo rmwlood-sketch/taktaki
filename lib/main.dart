@@ -707,6 +707,9 @@ if (stars <= 3) { await FirebaseFirestore.instance.collection('complaints').add(
     if (!active && mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اشتراكك منتهي، اشحن محفظتك حتى يتجدد')));
   }
   Future<void> _paySub(int price, int days) async {
+        int nowMs = DateTime.now().millisecondsSinceEpoch;
+    if (nowMs - _lastPaySub < 3000) return;
+    _lastPaySub = nowMs;
     var prefs = await SharedPreferences.getInstance();
     String cap = prefs.getString('myCaptainPhone') ?? '';
     String shop = prefs.getString('myShopPhone') ?? '';
