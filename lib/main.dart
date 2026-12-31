@@ -227,7 +227,7 @@ void _startCaptainOrders(String? capPhone, String? capName) async {
     });
   }
 Future<void> _startGps() async { try { var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return; Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }  void _registerCustomer() {
-    Future<void> _startGps2() async { try { var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return; Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }
+     
     TextEditingController name = TextEditingController();
     TextEditingController phone = TextEditingController();
     showDialog(
