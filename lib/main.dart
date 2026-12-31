@@ -503,7 +503,7 @@ showDialog(context: context, builder: (c) { return AlertDialog(title: const Text
 String? myPhone2 = prefs2.getString('myPhone');
 if (myPhone2 != null && myPhone2.isNotEmpty) {
   var qs = await FirebaseFirestore.instance.collection('orders').where('customerPhone', isEqualTo: myPhone2).get();
-  var docs = qs.docs.where((d) => d.data()['status'] == 'waiting' || d.data()['status'] == 'accepted').toList();
+  var docs = qs.docs.where((d) => d.data()['status'] == 'waiting' || d.data()['status'] == 'accepted' || d.data()['status'] == 'waiting_shop').toList();
   if (docs.isNotEmpty) {
     docs.sort((a, b) { var ta = a.data()['createdAt']; var tb = b.data()['createdAt']; if (ta is Timestamp && tb is Timestamp) return tb.compareTo(ta); return 0; });
     if (!mounted) return;
@@ -835,7 +835,7 @@ sendPush(withPhone, '💬 رسالة جديدة', t);
               '${d['shopPhone'] ?? ''}' == shopPhone;
           
               }).toList();
-              if (docs.isEmpty) {
+         for (var doc in docs) { var dd = doc.data() as Map<String, dynamic>; var ts = dd['createdAt']; if (ts is Timestamp && DateTime.now().difference(ts.toDate()).inMinutes >= 15) { doc.reference.update({'status': 'cancelled_shop_timeout'}).then((_) => sendPush('${dd['customerPhone'] ?? ''}', '⌛ انلغى طلبك', 'المحل ما رد خلال 15 دقيقة، حاول من محل ثاني')); } } docs = docs.where((doc) { var ts = (doc.data() as Map<String, dynamic>)['createdAt']; return !(ts is Timestamp && DateTime.now().difference(ts.toDate()).inMinutes >= 15); }).toList();      if (docs.isEmpty) {
                 return const Center(child: Text('ماكو طلبات جديدة'));
               }
               return ListView.builder(
