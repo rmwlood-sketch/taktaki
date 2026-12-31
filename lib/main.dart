@@ -1226,19 +1226,19 @@ void _showShopPage(String sectionName, String name, String phone, String address
         if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),        if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white), onPressed: () async {
           try {
             if (!await Geolocator.isLocationServiceEnabled()) {
-              if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('شغل GPS من تلفونك اول شي')));
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شغل GPS من تلفونك اول شي')));
               return;
             }
             var perm = await Geolocator.requestPermission();
             if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
-              if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('لازم تسمح للتطبيق يعرف موقعك')));
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لازم تسمح للتطبيق يعرف موقعك')));
               return;
             }
             Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
             await FirebaseFirestore.instance.collection('shops').doc(phone).set({'shopLat': pos.latitude, 'shopLng': pos.longitude}, SetOptions(merge: true));
-            if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(backgroundColor: Colors.green, content: Text('تم حفظ موقع المحل ✅')));
+            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.green, content: Text('تم حفظ موقع المحل ✅')));
           } catch (e) {
-            if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(backgroundColor: Colors.red, content: Text('ما انحفظ الموقع، حاول مرة ثانية')));
+            if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(backgroundColor: Colors.red, content: Text('ما انحفظ الموقع، حاول مرة ثانية')));
           }
         }, child: const Text('📍 حدد موقع المحل')),
         ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), onPressed: () async { var prefs = await SharedPreferences.getInstance(); String p = prefs.getString('myPhone') ?? prefs.getString('myCaptainPhone') ?? ''; String n = prefs.getString('myName') ?? prefs.getString('myCaptainName') ?? 'زبون'; if (p.isNotEmpty) _showCall(p, n, phone, name, true); }, child: const Text('📞 اتصال بالمحل')), 
