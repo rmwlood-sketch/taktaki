@@ -227,7 +227,7 @@ void _startCaptainOrders(String? capPhone, String? capName) async {
       }
     });
   }
-Future<void> _startGps() async { try { var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return; Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }  void _registerCustomer() {
+Future<void> _startGps() async { try { if (!await Geolocator.isLocationServiceEnabled()) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('شغّل GPS من تلفونك حتى نعرف موقعك'))); return; }var perm = await Geolocator.requestPermission(); if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اسمح للتطبيق يعرف موقعك حتى الكابتن يوصلك'))); return; }Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5)).listen((pos) { if (mounted) setState(() => customerPos = LatLng(pos.latitude, pos.longitude)); }); } catch (e) {} }  void _registerCustomer() {
      
     TextEditingController name = TextEditingController();
     TextEditingController phone = TextEditingController();
@@ -586,7 +586,8 @@ return;
               num old = d['rating'] ?? 5.0;
               int cnt = d['ratingCount'] ?? 0;
               double avg = (old * cnt + stars) / (cnt + 1);
-              await ref.set({'rating': double.parse(avg.toStringAsFixed(1)), 'ratingCount': cnt + 1}, SetOptions(merge: true));
+              await ref.set({'rating': double.parse(avg.toStringAsFixed(1)), 'ratingCount': cnt + 1}, SetOptions(merge: true));sendPush(adminPhone, 'تقييم كابتن ⭐', 'الكابتن $name ($capPhone) أخذ $stars من 5');
+if (stars <= 3) { await FirebaseFirestore.instance.collection('complaints').add({'captainName': name, 'captainPhone': capPhone, 'stars': stars, 'createdAt': FieldValue.serverTimestamp()}); sendPush(adminPhone, '⚠️ شكوى على كابتن', 'الكابتن $name ($capPhone) أخذ $stars من 5'); }
               sendPush(capPhone, 'تقييم جديد ⭐', 'الزبون قيمك $stars من 5');
             }
             if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('شكرا على تقييمك $stars ⭐')));
