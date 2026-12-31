@@ -1176,7 +1176,9 @@ FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(),
     ]),
   )));
 }
-void _showCart() {
+void _showCart() async {
+var prefs0 = await SharedPreferences.getInstance();
+TextEditingController addrCtrl = TextEditingController(text: prefs0.getString('myAddress') ?? '');
 showDialog(context: context, builder: (c) => StatefulBuilder(builder: (c, setSt) {
 int total = cart.fold<int>(0, (s, e) => s + (e['price'] as int) * (e['count'] as int));
 int shops = cart.map((e) => e['shop']).toSet().length;
@@ -1184,6 +1186,7 @@ int fare = shops == 0 ? 0 : 1000 + (shops - 1) * 500;
 return AlertDialog(title: const Text('🛒 السلة'), content: SizedBox(width: double.maxFinite, child: cart.isEmpty ? const Text('السلة فارغة') : SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
 for (var e in cart) Row(children: [Expanded(child: Text('${e['name']}\n${e['section'].toString().contains('صيدل') ? 'الجرعة' : 'النوع'}: ${e['variant']}\n${e['price']} دينار × ${e['count']}')), IconButton(onPressed: () { setSt(() { e['count'] = (e['count'] as int) - 1; if (e['count'] < 1) cart.remove(e); }); }, icon: const Icon(Icons.remove_circle)), IconButton(onPressed: () { setSt(() => e['count'] = (e['count'] as int) + 1); }, icon: const Icon(Icons.add_circle))]),
 const Divider(),
+  TextField(controller: addrCtrl, decoration: const InputDecoration(labelText: 'عنوانك بالتفصيل - المنطقة والشارع واقرب نقطة دالة')),
 Text('المجموع: $total دينار'),
 Text('التوصيل: $fare دينار'),
 Text('الكلي: ${total + fare} دينار', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
@@ -1193,7 +1196,11 @@ var prefs = await SharedPreferences.getInstance();
 String myPhone = prefs.getString('myPhone') ?? '';
 if (myPhone.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى التسجيل كزبون للتسوق'))); await tts.setLanguage('ar'); await tts.speak('يرجى التسجيل كزبون حتى تتمكن من التسوق'); return; }
 String items = cart.map((e) => '${e['name']} (${e['section'].toString().contains('صيدل') ? 'الجرعة' : 'النوع'}: ${e['variant']}) × ${e['count']}').join('، ');
-await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'customerName': prefs.getString('myName') ?? 'زبون', 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'createdAt': FieldValue.serverTimestamp()});
+  if (addrCtrl.text.trim().isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اكتب عنوانك بالتفصيل اول شي'))); return; }
+await prefs.setString('myAddress', addrCtrl.text.trim());
+var shopDoc = await FirebaseFirestore.instance.collection('shops').doc(cart.first['shop'].toString()).get();
+var shopData = shopDoc.data() ?? {};
+await FirebaseFirestore.instance.collection('orders').add({'type': 'توصيل', 'status': 'waiting_shop', 'items': items, 'cartItems': cart, 'total': total, 'fare': fare, 'customerPhone': myPhone, 'customerName': prefs.getString('myName') ?? 'زبون', 'shopPhones': cart.map((e) => e['shop']).toSet().toList(), 'shopName': cart.first['shopName'], 'lat': customerPos?.latitude, 'lng': customerPos?.longitude, 'from': '${cart.first['shopName']} - ${shopData['address'] ?? ''}', 'to': addrCtrl.text.trim(), 'customerAddress': addrCtrl.text.trim(), 'shopAddress': shopData['address'] ?? '', 'shopLat': shopData['shopLat'], 'shopLng': shopData['shopLng'], 'createdAt': FieldValue.serverTimestamp()});
 for (var ph in cart.map((e) => e['shop'].toString()).toSet()) { sendPush(ph, '🛒 طلب جديد من السلة', items); }
 cart.clear();
 if (c.mounted) Navigator.pop(c);
@@ -1216,7 +1223,24 @@ void _showShopPage(String sectionName, String name, String phone, String address
         Text('📞 $phone', style: const TextStyle(fontSize: 18)),
         const SizedBox(height: 8),
            ElevatedButton(onPressed: () => _showShopChat(name, phone), child: const Text('💬 محادثة داخل المحل')),
-        if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),
+        if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), onPressed: () => _showShopOrders(phone), child: const Text('🧾 طلبات المحل')),        if (isOwner) ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.teal, foregroundColor: Colors.white), onPressed: () async {
+          try {
+            if (!await Geolocator.isLocationServiceEnabled()) {
+              if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('شغل GPS من تلفونك اول شي')));
+              return;
+            }
+            var perm = await Geolocator.requestPermission();
+            if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+              if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('لازم تسمح للتطبيق يعرف موقعك')));
+              return;
+            }
+            Position pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+            await FirebaseFirestore.instance.collection('shops').doc(phone).set({'shopLat': pos.latitude, 'shopLng': pos.longitude}, SetOptions(merge: true));
+            if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(backgroundColor: Colors.green, content: Text('تم حفظ موقع المحل ✅')));
+          } catch (e) {
+            if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(const SnackBar(backgroundColor: Colors.red, content: Text('ما انحفظ الموقع، حاول مرة ثانية')));
+          }
+        }, child: const Text('📍 حدد موقع المحل')),
         ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), onPressed: () async { var prefs = await SharedPreferences.getInstance(); String p = prefs.getString('myPhone') ?? prefs.getString('myCaptainPhone') ?? ''; String n = prefs.getString('myName') ?? prefs.getString('myCaptainName') ?? 'زبون'; if (p.isNotEmpty) _showCall(p, n, phone, name, true); }, child: const Text('📞 اتصال بالمحل')), 
  ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
       ])),
