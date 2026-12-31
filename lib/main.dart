@@ -1242,7 +1242,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
           }
         }, child: const Text('📍 حدد موقع المحل')),
         ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white), onPressed: () async { var prefs = await SharedPreferences.getInstance(); String p = prefs.getString('myPhone') ?? prefs.getString('myCaptainPhone') ?? ''; String n = prefs.getString('myName') ?? prefs.getString('myCaptainName') ?? 'زبون'; if (p.isNotEmpty) _showCall(p, n, phone, name, true); }, child: const Text('📞 اتصال بالمحل')), 
- ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child: const Text('📞 اتصال بالمحل')),
+ ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white), onPressed: () => _showCart(), child: const Text('🛒 السلة')),               ElevatedButton(onPressed: () => launchUrl(Uri.parse('tel:$phone')), child:Text('📞 اتصل برقم ${sectionName.contains('صيدل') ? 'الصيدليه' : sectionName.contains('مزاد') ? 'المزادات' : sectionName.contains('بقال') ? 'البقاله' : sectionName.replaceAll('قسم ', '').split('/').first.trim()} ')),
       ])),
       Expanded(child: list.isEmpty
         ? const Center(child: Text('ماكو بضاعة بعد بهذا المحل'))
