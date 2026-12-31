@@ -267,7 +267,7 @@ Future<void> _startGps() async { try { if (!await Geolocator.isLocationServiceEn
                  FirebaseFirestore.instance.collection('customers').doc(phone.text.trim()).set({'name': name.text.trim(), 'phone': phone.text.trim(), 'createdAt': FieldValue.serverTimestamp()});
                 setState(() => customers.add({'name': name.text.trim(), 'phone': phone.text.trim()}));
                 OneSignal.login(phone.text.trim()); Navigator.pop(c);
-                ScaffoldMessenger .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));await tts.setLanguage('ar'); await tts.speak('مرحباً بكم في تطبيق تكتكي، تم تسجيلكم بنجاح');
+                ScaffoldMessenger .of(context).showSnackBar(const SnackBar(content: Text('تم تسجيلك كزبون ✅')));await tts.setLanguage('ar'); await tts.speak('مرحباً بكم، تم تسجيلكم بنجاح');
               },
               child: const Text('تسجيل'),
             ),
@@ -771,12 +771,13 @@ var prefs = await SharedPreferences.getInstance();
 String shopMe = prefs.getString('myShopPhone') ?? '';
 if (!asShop && shopMe.isNotEmpty && shopMe == withPhone) { _showShopInbox(); return; }
 String me = asShop ? shopMe : (prefs.getString('myPhone') ?? '');
+  String myName = asShop ? (prefs.getString('myShopName') ?? 'المحل') : (prefs.getString('myName') ?? 'زبون');
 if (!mounted) return;
 if (me.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل زبون اول شي'))); return; }
 var ids = [me, withPhone]..sort();
 String chatId = ids.join('_');
 TextEditingController msg = TextEditingController();
-Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(backgroundColor: const Color(0xFF0B141A), appBar: AppBar(backgroundColor: const Color(0xFF1F2C34), foregroundColor: Colors.white, title: Text('💬 $withName')),
+Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(backgroundColor: const Color(0xFF0B141A), appBar: AppBar(backgroundColor: const Color(0xFF1F2C34), foregroundColor: Colors.white, title: Text('💬 $withName'), actions: [IconButton(icon: const Icon(Icons.call, color: Colors.green), onPressed: () => _showCall(me, myName, withPhone, withName, true))]),
 body: Column(children: [
 Expanded(child: StreamBuilder<QuerySnapshot>(stream: FirebaseFirestore.instance.collection('shopChats').doc(chatId).collection('messages').orderBy('time').snapshots(), builder: (c, snap) {
 if (!snap.hasData) return const Center(child: CircularProgressIndicator());
