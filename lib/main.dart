@@ -1247,13 +1247,66 @@ FirebaseFirestore.instance.collection('products').add({'name': name.text.trim(),
               title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               subtitle: Text('$address\n📞 $phone'),
               isThreeLine: true,
-              trailing: const Icon(Icons.arrow_forward_ios),
+              trailing: sectionName.contains('حلاق') ? ElevatedButton(onPressed: () => _bookBarber(name, phone), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4B0F8F), foregroundColor: Colors.white), child: const Text('احجز')) : const Icon(Icons.arrow_forward_ios),
               onTap: () => _showShopPage(sectionName, name, phone, address),
             ));
           });
         },
       )),
     ]),
+  )));
+}
+
+void _bookBarber(String shopName, String shopPhone) async {
+  var prefs = await SharedPreferences.getInstance();
+  String myPhone = prefs.getString('myPhone') ?? '';
+  String myName = prefs.getString('myName') ?? 'زبون';
+  if (!mounted) return;
+  if (myPhone.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل زبون اول شي حتى تحجز'))); return; }
+  var now = DateTime.now();
+  var day = await showDatePicker(context: context, initialDate: now, firstDate: now, lastDate: now.add(const Duration(days: 14)));
+  if (day == null || !mounted) return;
+  var tm = await showTimePicker(context: context, initialTime: TimeOfDay.now());
+  if (tm == null || !mounted) return;
+  String date = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+  String time = '${tm.hour.toString().padLeft(2, '0')}:${tm.minute.toString().padLeft(2, '0')}';
+  await FirebaseFirestore.instance.collection('bookings').add({'shopPhone': shopPhone, 'shopName': shopName, 'customerPhone': myPhone, 'customerName': myName, 'date': date, 'time': time, 'status': 'pending', 'createdAt': FieldValue.serverTimestamp()});
+  sendPush(shopPhone, '✂️ حجز حلاقة جديد', '$myName حجز يوم $date ساعة $time');
+  if (!mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('انرسل حجزك لـ $shopName يوم $date ساعة $time، انتظر موافقته')));
+}
+void _showBookings() async {
+  var prefs = await SharedPreferences.getInstance();
+  String shopMe = prefs.getString('myShopPhone') ?? '';
+  String custMe = prefs.getString('myPhone') ?? '';
+  if (!mounted) return;
+  if (shopMe.isEmpty && custMe.isEmpty) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سجل اول شي'))); return; }
+  bool asShop = shopMe.isNotEmpty;
+  Navigator.push(context, MaterialPageRoute(builder: (c) => Scaffold(
+    appBar: AppBar(title: const Text('✂️ حجوزات الحلاقة')),
+    body: StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('bookings').where(asShop ? 'shopPhone' : 'customerPhone', isEqualTo: asShop ? shopMe : custMe).snapshots(),
+      builder: (c, snap) {
+        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+        var docs = snap.data!.docs.toList();
+        if (docs.isEmpty) return const Center(child: Text('ماكو حجوزات بعد'));
+        return ListView.builder(itemCount: docs.length, itemBuilder: (c, i) {
+          var d = docs[i].data() as Map<String, dynamic>;
+          String st = (d['status'] ?? 'pending').toString();
+          String stTxt = st == 'approved' ? '✅ موافق' : st == 'rejected' ? '❌ مرفوض' : '⏳ بانتظار الموافقة';
+          return Card(child: ListTile(
+            leading: const Icon(Icons.content_cut, color: Color(0xFF4B0F8F), size: 36),
+            title: Text(asShop ? '${d['customerName']} - ${d['customerPhone']}' : '${d['shopName']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text('📅 ${d['date']}  🕐 ${d['time']}\n$stTxt'),
+            isThreeLine: true,
+            trailing: (asShop && st == 'pending') ? Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(icon: const Icon(Icons.check_circle, color: Colors.green, size: 32), onPressed: () { docs[i].reference.update({'status': 'approved'}); sendPush((d['customerPhone'] ?? '').toString(), '✅ الحلاق وافق على حجزك', 'يوم ${d['date']} ساعة ${d['time']}'); }),
+              IconButton(icon: const Icon(Icons.cancel, color: Colors.red, size: 32), onPressed: () { docs[i].reference.update({'status': 'rejected'}); sendPush((d['customerPhone'] ?? '').toString(), '❌ الحلاق رفض الحجز', 'اختار وقت ثاني'); }),
+            ]) : null,
+          ));
+        });
+      },
+    ),
   )));
 }
 
@@ -1487,6 +1540,8 @@ void _showShopPage(String sectionName, String name, String phone, String address
         row(Icons.account_balance_wallet, 'محفظة الكابتن', _showWalletPage),
         row(Icons.badge, 'بطاقة الكابتن', _showCaptainCard),
         row(Icons.chat, 'رسائلي - صاحب المحل', _showShopInbox),
+        row(Icons.content_cut, 'حجوزات الحلاقة', _showBookings),
+        row(Icons.gavel, 'عروض المزادات', _showOffers),
         row(Icons.location_on, 'تتبع طلبي', openMapPage),
         row(Icons.call, 'اتصل بنا', () => launchUrl(Uri.parse('tel:$adminPhone'))),
         row(Icons.settings, 'الإدارة', _showAdminPanel),
@@ -1676,7 +1731,7 @@ void _showShopPage(String sectionName, String name, String phone, String address
           const SizedBox(width: 8),
           _mainBtn('تسوق الآن', 'من محلات المنطقة', Icons.shopping_bag, const Color(0xFF4B0F8F), _showMarketPage),
           const SizedBox(width: 8),
-          _mainBtn('اطلب توصيل', 'توصيل 1500', Icons.delivery_dining, const Color(0xFF2E7D32), _askShopCount),
+          _mainBtn('تتبع طلبي', 'وين وصل طلبي', Icons.my_location, const Color(0xFFC62828), openMapPage),
         ]),
         const SizedBox(height: 8),
         Row(children: [
